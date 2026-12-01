@@ -1,0 +1,45 @@
+# ── Web Framework ──────────────────────────────────────────────────────────────
+fastapi>=0.110.0,<1.0.0
+uvicorn[standard]>=0.29.0,<1.0.0
+starlette>=0.36.0,<1.0.0
+pydantic>=2.0.0,<3.0.0
+
+# ── Frontend ───────────────────────────────────────────────────────────────────
+# (No Streamlit frontend — repo uses FastAPI + static frontend resources)
+
+# ── Rate Limiting ──────────────────────────────────────────────────────────────
+
+slowapi>=0.1.9,<1.0.0
+
+
+psycopg2-binary>=2.9.9
+# ── Auth — Login/Signup (JWT + password hashing) ─────────────────────────────
+pyjwt>=2.8.0,<3.0.0
+bcrypt>=4.1.0,<5.0.0
+
+# ── Auth — Google Login (verifies Google ID tokens) ───────────────────────────
+google-auth>=2.28.0,<3.0.0
+pydantic[email]>=2.0.0,<3.0.0
+
+# ── Auth — Email OTP (login OTP / password reset OTP) ─────────────────────────
+pyotp>=2.9.0,<3.0.0
+
+# ── ML & Data Science ─────────────────────────────────────────────────────────
+xgboost>=2.0.0,<3.0.0
+numpy>=1.26.0,<2.0.0
+pandas>=2.2.0,<3.0.0
+scikit-learn>=1.4.0,<2.0.0
+
+# ── Utilities ─────────────────────────────────────────────────────────────────
+python-dotenv>=1.0.0,<2.0.0
+requests>=2.31.0,<3.0.0
+
+# ── Payment Gateway ────────────────────────────────────────────────────────────
+# NOTE: razorpay SDK still imports `pkg_resources`, which newer setuptools
+# releases removed (it was deprecated, slated for removal 2025-11-30, and is
+# now actually gone). Without this pin, a fresh `pip install -r requirements.txt`
+# makes `from backend.payment import ...` fail at import time — HAS_PAYMENT
+# silently becomes False and every /payment/* endpoint 501s with
+# "Module 'payment' not yet implemented." even though keys/config are fine.
+setuptools<81
+razorpay>=1.4.1,<2.0.0

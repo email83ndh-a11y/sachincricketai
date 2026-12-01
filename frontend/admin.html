@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cricket AI — Admin Panel</title>
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="professional.css">
+<script>
+  (function() {
+    try {
+      var saved = localStorage.getItem('cricket_theme') || 'light';
+      document.documentElement.setAttribute('data-theme', saved);
+    } catch(e) {
+      document.documentElement.setAttribute('data-theme', 'light');
+    }
+  })();
+</script>
+</head>
+<body>
+
+<div id="apiStatusBanner" class="api-banner" role="alert" aria-live="assertive" style="display:none"></div>
+
+<div class="app-shell">
+
+  <!-- ============ SIDEBAR ============ -->
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="brand-mark">🛡</div>
+      <div>
+        <div class="brand-name">CRICKET AI <span>ADMIN</span></div>
+        <div class="brand-tag">Separate Admin Console</div>
+      </div>
+    </div>
+
+    <nav class="side-nav">
+      <a class="side-link active" data-admintab="overview"><i>▦</i> Overview</a>
+      <a class="side-link" data-admintab="users"><i>◔</i> Users</a>
+      <a class="side-link" data-admintab="payments"><i>▣</i> Payments &amp; Revenue</a>
+      <a class="side-link" data-admintab="matches"><i>◷</i> Match Management</a>
+      <a class="side-link" data-admintab="matchteams"><i>🏏</i> Match Teams</a>
+      <a class="side-link" data-admintab="system"><i>⚬</i> System</a>
+    </nav>
+
+    <div class="upgrade-card">
+      <div class="upgrade-badge">🔗 Connected App</div>
+      <ul class="upgrade-list">
+        <li>✓ Same backend / DB</li>
+        <li>✓ Published teams auto-sync</li>
+        <li>✓ User app is separate UI</li>
+      </ul>
+      <a href="index.html" class="btn btn-upgrade" style="display:block;text-align:center;text-decoration:none">Open User App ↗</a>
+    </div>
+  </aside>
+
+  <div class="sidebar-scrim" id="sidebarScrim"></div>
+
+  <!-- ============ MAIN ============ -->
+  <div class="main">
+
+    <!-- TOP BAR -->
+    <header class="topbar">
+      <button class="icon-btn hamburger" id="hamburgerBtn">☰</button>
+      <h1 class="page-title" id="pageTitle">Admin Panel</h1>
+      <div class="topbar-right">
+        <button class="icon-btn theme-toggle-btn" id="themeToggleBtn" title="Toggle Light/Dark Mode" aria-label="Toggle Theme">☀️</button>
+        <div class="user-chip" id="userChip">
+          <div class="user-avatar" id="userAvatar">?</div>
+          <div>
+            <div class="user-name" id="userNameLabel">Not logged in</div>
+            <div class="user-plan" id="userPlanLabel">Admin login required</div>
+          </div>
+        </div>
+        <button class="dr-btn" id="adminTopbarLogoutBtn" style="display:none;width:auto">Logout</button>
+      </div>
+    </header>
+
+    <!-- SCROLLABLE CONTENT -->
+    <div class="content">
+
+      <!-- ===== Not logged in as admin (JWT) ===== -->
+      <section class="card" id="adminLoginBox">
+        <div class="card-title">Admin Login</div>
+        <div class="card-sub" style="margin-bottom:14px">
+          Ye alag Admin Console hai — same backend/database use karta hai jo User App use karta hai,
+          isliye yahan se publish ki hui match teams match se 30 minute pehle subscribed users ke liye unlock hongi.
+          Login karne ke liye <b>admin role</b> wala account chahiye.
+        </div>
+        <div class="field-group"><label>Username / Email / Phone</label><input class="select-field" id="adminLoginIdentifier" placeholder="your-admin-user"></div>
+        <div class="field-group">
+          <label>Password</label>
+          <div class="password-field-wrap">
+            <input class="select-field" id="adminLoginPassword" type="password" placeholder="••••••••">
+            <button type="button" class="pw-toggle-btn" data-target="adminLoginPassword">👁</button>
+          </div>
+        </div>
+        <div class="row-between" style="margin-bottom:14px">
+          <a class="view-all" id="adminForgotPasswordLink">Forgot password?</a>
+          <a class="view-all" id="adminSignupLink">Create Admin Account</a>
+        </div>
+        <button class="btn btn-generate" id="adminLoginBtn" style="width:auto">Login</button>
+
+        <div id="adminSignupPanel" style="display:none;margin-top:18px;padding-top:18px;border-top:1px solid var(--border,#ddd)">
+          <div class="card-title" style="font-size:1rem">Create Admin Account</div>
+          <div class="card-sub" style="margin:6px 0 12px">
+            Admin access cannot be granted through public signup. Run
+            <code>python -m backend.create_admin</code> from the trusted project
+            environment to create or promote an account after email verification.
+          </div>
+          <div class="row-between" style="margin-top:14px"><a class="view-all" id="adminBackToLoginFromSignup">← Back to Login</a></div>
+        </div>
+
+        <div id="adminForgotPanel" style="display:none;margin-top:18px;padding-top:18px;border-top:1px solid var(--border,#ddd)">
+          <div class="card-title" style="font-size:1rem">Reset Admin Password</div>
+          <div class="card-sub" style="margin:6px 0 12px">Admin account ka email daalo, phir OTP se naya password set karo.</div>
+          <div class="field-group"><label>Email</label><input class="select-field" id="adminForgotEmail" placeholder="your-admin-email@example.com"></div>
+          <button class="btn btn-outline-purple" id="adminForgotSendOtpBtn" style="width:auto">Send Reset OTP</button>
+          <div id="adminForgotStep2" style="display:none;margin-top:14px">
+            <div class="field-group"><label>Enter OTP</label><input class="select-field" id="adminForgotOtp" placeholder="6-digit code"></div>
+            <div class="field-group">
+              <label>New Password</label>
+              <div class="password-field-wrap">
+                <input class="select-field" id="adminForgotNewPassword" type="password" placeholder="min 8 chars, 1 letter + 1 number">
+                <button type="button" class="pw-toggle-btn" data-target="adminForgotNewPassword">👁</button>
+              </div>
+            </div>
+            <button class="btn btn-generate" id="adminForgotResetBtn" style="width:auto">Reset Password &amp; Login</button>
+          </div>
+          <div class="row-between" style="margin-top:14px"><a class="view-all" id="adminBackToLoginLink">← Back to Login</a></div>
+        </div>
+        <div id="adminLoginError" class="inline-error" style="display:none;margin-top:10px"></div>
+      </section>
+
+      <!-- ===== Logged in, but not role=admin ===== -->
+      <section class="card" id="adminAccessDenied" style="display:none">
+        <div class="card-title">Admin Access Required</div>
+        <div class="card-sub" style="margin-top:6px">Is account ka role <b>admin</b> nahi hai. Kisi admin-role account se login karo.</div>
+        <button class="btn btn-outline-purple" id="adminAccessDeniedLogoutBtn" style="width:auto;margin-top:10px">Logout</button>
+      </section>
+
+      <!-- ===== Admin Token gate (backend /admin/* routes ek shared x-admin-token header maangte hain) ===== -->
+      <section class="card" id="adminTokenGate" style="display:none">
+        <div class="card-title">Admin Token Chahiye</div>
+        <div class="card-sub" style="margin-bottom:12px">
+          Backend ke <code>/admin/*</code> routes ek admin token (server ke <code>.env</code> mein <code>ADMIN_TOKEN</code>) se protected hain.
+          Ek baar token daalo — ye is browser mein save ho jaayega.
+        </div>
+        <div class="filter-bar" style="margin:0">
+          <input class="select-field" id="adminTokenInputField" type="password" placeholder="Admin token paste karo">
+          <button class="btn btn-generate" id="adminTokenSaveBtn" style="width:auto;margin:0">Save &amp; Continue</button>
+        </div>
+        <div id="adminTokenGateError" class="inline-error" style="display:none;margin-top:10px"></div>
+      </section>
+
+      <!-- ===== Main admin panel ===== -->
+      <div id="adminPanelBox" style="display:none">
+
+        <section class="card" style="margin-bottom:16px">
+          <div class="row-between">
+            <div class="tt-tabs-inline">
+              <button class="tt-tab active" data-admintab="overview">Overview</button>
+              <button class="tt-tab" data-admintab="users">Users</button>
+              <button class="tt-tab" data-admintab="payments">Payments &amp; Revenue</button>
+              <button class="tt-tab" data-admintab="matches">Match Management</button>
+              <button class="tt-tab" data-admintab="matchteams">Match Teams</button>
+              <button class="tt-tab" data-admintab="system">System</button>
+            </div>
+            <div style="display:flex;gap:8px">
+              <button class="dr-btn" id="adminLogoutBtn" style="width:auto">Logout</button>
+              <button class="dr-btn danger" id="adminTokenClearBtn" style="width:auto">Clear Admin Token</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===== TAB: OVERVIEW ===== -->
+        <div class="admin-tab-panel" id="adminTabOverview">
+          <section class="card">
+            <div class="row-between"><div class="card-title">Platform Overview</div><button class="dr-btn" id="adminOverviewRefreshBtn" style="width:auto">↻ Refresh</button></div>
+            <div class="venue-stat-grid" id="adminOverviewCards" style="grid-template-columns:repeat(5,1fr);margin-top:14px"><div class="loading-row">Loading…</div></div>
+          </section>
+
+          <section class="grid-2" style="margin-top:16px">
+            <div class="card">
+              <div class="card-title">Subscription Analytics</div>
+              <div class="venue-stat-grid" id="adminSubAnalyticsCards" style="margin-top:12px"><div class="loading-row">Loading…</div></div>
+            </div>
+            <div class="card">
+              <div class="card-title">Plan Distribution (Active)</div>
+              <div style="overflow-x:auto;margin-top:12px"><table class="stat-table" id="adminPlanDistTable"><tbody><tr><td>Loading…</td></tr></tbody></table></div>
+            </div>
+          </section>
+        </div><!-- /adminTabOverview -->
+
+        <!-- ===== TAB: USERS ===== -->
+        <div class="admin-tab-panel" id="adminTabUsers" style="display:none">
+          <section class="card">
+            <div class="row-between">
+              <div>
+                <div class="card-title">User Directory</div>
+                <div class="card-sub">Name, username, email se search karke account details aur activity dekhein.</div>
+              </div>
+              <button class="dr-btn" id="adminUserDirectoryRefreshBtn" style="width:auto">↻ Refresh</button>
+            </div>
+            <div class="filter-bar">
+              <input class="select-field" id="adminUserSearchInput" placeholder="Search name / username / email…">
+              <select class="select-field" id="adminUserStatusFilter">
+                <option value="">All account status</option>
+                <option value="active">Active</option>
+                <option value="blocked">Blocked</option>
+              </select>
+              <button class="btn btn-generate" id="adminUserSearchBtn" style="width:auto;margin:0">🔍 Search</button>
+            </div>
+            <div style="overflow-x:auto;margin-top:10px"><table class="stat-table" id="adminUserDirectoryTable"><tbody><tr><td>Loading…</td></tr></tbody></table></div>
+            <div class="row-between" style="margin-top:10px">
+              <button class="dr-btn" id="adminUserPrevBtn" style="width:auto">← Prev</button>
+              <span class="card-sub" id="adminUserPageLabel">—</span>
+              <button class="dr-btn" id="adminUserNextBtn" style="width:auto">Next →</button>
+            </div>
+          </section>
+
+          <section class="card" id="adminUserDetailsPanel" style="display:none;margin-top:16px">
+            <div class="row-between">
+              <div class="card-title" id="adminUserDetailsTitle">User Details</div>
+              <button class="dr-btn" id="adminUserDetailsCloseBtn" style="width:auto">Close</button>
+            </div>
+            <div class="venue-stat-grid" id="adminUserDetailCards" style="grid-template-columns:repeat(5,1fr);margin-top:14px"></div>
+            <div class="row-between" style="margin-top:16px;gap:8px;flex-wrap:wrap">
+              <button class="dr-btn" id="adminUserToggleBlockBtn" style="width:auto"></button>
+              <button class="dr-btn" id="adminUserResetPasswordBtn" style="width:auto">Reset Password (Email OTP)</button>
+              <button class="dr-btn danger" id="adminUserDeleteBtn" style="width:auto">Delete Account</button>
+            </div>
+            <div class="grid-2" style="margin-top:16px">
+              <div>
+                <div class="card-title">Payment History</div>
+                <div style="overflow-x:auto;margin-top:8px"><table class="stat-table" id="adminUserPaymentsTable"><tbody></tbody></table></div>
+              </div>
+              <div>
+                <div class="card-title">Login History</div>
+                <div style="overflow-x:auto;margin-top:8px"><table class="stat-table" id="adminUserLoginTable"><tbody></tbody></table></div>
+              </div>
+            </div>
+            <div style="margin-top:16px">
+              <div class="card-title">User Activity</div>
+              <div class="card-sub" id="adminUserActivitySummary" style="margin-top:6px"></div>
+              <div style="overflow-x:auto;margin-top:8px"><table class="stat-table" id="adminUserAttemptsTable"><tbody></tbody></table></div>
+            </div>
+          </section>
+
+          <section class="card">
+            <div class="card-title">Subscriptions (User Management)</div>
+            <div class="filter-bar">
+              <input class="select-field" id="adminSubSearchInput" placeholder="Search by user_id…">
+              <select class="select-field" id="adminSubPlanFilter">
+                <option value="">Any Plan</option>
+                <option value="free">Free</option>
+                <option value="premium">Premium</option>
+              </select>
+              <select class="select-field" id="adminSubStatusFilter">
+                <option value="">Any Status</option>
+                <option value="active">Active</option>
+                <option value="expired">Expired</option>
+                <option value="cancelled">Cancelled</option>
+              </select>
+              <button class="btn btn-generate" id="adminSubLoadBtn" style="width:auto;margin:0">🔍 Load</button>
+            </div>
+            <div style="overflow-x:auto;margin-top:10px"><table class="stat-table" id="adminSubTable"><tbody><tr><td>Filters set karke Load dabao.</td></tr></tbody></table></div>
+            <div class="row-between" style="margin-top:10px">
+              <button class="dr-btn" id="adminSubPrevBtn" style="width:auto">← Prev</button>
+              <span class="card-sub" id="adminSubPageLabel">—</span>
+              <button class="dr-btn" id="adminSubNextBtn" style="width:auto">Next →</button>
+            </div>
+          </section>
+
+          <section class="card" style="margin-top:16px">
+            <div class="row-between"><div class="card-title">Auth Users (Roles &amp; Access)</div><span class="powered-tag">JWT</span></div>
+            <div style="overflow-x:auto;margin-top:10px"><table class="stat-table" id="adminAuthUsersTable"><tbody><tr><td>Loading…</td></tr></tbody></table></div>
+            <div class="row-between" style="margin-top:10px">
+              <button class="dr-btn" id="adminAuthPrevBtn" style="width:auto">← Prev</button>
+              <span class="card-sub" id="adminAuthPageLabel">—</span>
+              <button class="dr-btn" id="adminAuthNextBtn" style="width:auto">Next →</button>
+            </div>
+          </section>
+        </div><!-- /adminTabUsers -->
+
+        <!-- ===== TAB: PAYMENTS & REVENUE ===== -->
+        <div class="admin-tab-panel" id="adminTabPayments" style="display:none">
+          <section class="card">
+            <div class="row-between"><div class="card-title">Revenue Summary</div><button class="dr-btn" id="adminRevenueRefreshBtn" style="width:auto">↻ Refresh</button></div>
+            <div class="venue-stat-grid" id="adminRevenueCards" style="margin-top:14px"><div class="loading-row">Loading…</div></div>
+          </section>
+
+          <section class="grid-2" style="margin-top:16px">
+            <div class="card">
+              <div class="card-title">By Plan</div>
+              <div style="overflow-x:auto;margin-top:12px"><table class="stat-table" id="adminRevenueByPlanTable"><tbody><tr><td>—</td></tr></tbody></table></div>
+            </div>
+            <div class="card">
+              <div class="card-title">By Status</div>
+              <div style="overflow-x:auto;margin-top:12px"><table class="stat-table" id="adminRevenueByStatusTable"><tbody><tr><td>—</td></tr></tbody></table></div>
+            </div>
+          </section>
+
+          <section class="card" style="margin-top:16px">
+            <div class="card-title">Last 30 Days Trend</div>
+            <div id="adminRevenueTrendBox" style="margin-top:12px"><div class="loading-row">Loading…</div></div>
+          </section>
+
+          <section class="card" style="margin-top:16px">
+            <div class="card-title">Payment Logs</div>
+            <div class="filter-bar">
+              <select class="select-field" id="adminPayStatusFilter">
+                <option value="">Any Status</option>
+                <option value="CREATED">Created</option>
+                <option value="PAID">Paid</option>
+                <option value="FAILED">Failed</option>
+                <option value="SIGNATURE_FAILED">Signature Failed</option>
+              </select>
+              <input class="select-field" id="adminPaySearchInput" placeholder="Search user_id / order_id…">
+              <button class="btn btn-generate" id="adminPayLoadBtn" style="width:auto;margin:0">🔍 Load</button>
+            </div>
+            <div style="overflow-x:auto;margin-top:10px"><table class="stat-table" id="adminPaymentsTable"><tbody><tr><td>Filters set karke Load dabao.</td></tr></tbody></table></div>
+            <div class="row-between" style="margin-top:10px">
+              <button class="dr-btn" id="adminPayPrevBtn" style="width:auto">← Prev</button>
+              <span class="card-sub" id="adminPayPageLabel">—</span>
+              <button class="dr-btn" id="adminPayNextBtn" style="width:auto">Next →</button>
+            </div>
+          </section>
+        </div><!-- /adminTabPayments -->
+
+        <!-- ===== TAB: MATCH MANAGEMENT ===== -->
+        <div class="admin-tab-panel" id="adminTabMatches" style="display:none">
+          <section class="card">
+            <div class="row-between">
+              <div>
+                <div class="card-title">Match Management</div>
+                <div class="card-sub">Upcoming, live, completed aur cancelled matches ko ek jagah manage karein.</div>
+              </div>
+              <button class="btn btn-generate" id="adminMatchCreateNewBtn" style="width:auto">+ Create Match</button>
+            </div>
+            <div class="tt-tabs-inline" id="adminMatchStatusTabs" style="margin-top:14px">
+              <button class="tt-tab active" data-matchstatus="all">All</button>
+              <button class="tt-tab" data-matchstatus="upcoming">Upcoming</button>
+              <button class="tt-tab" data-matchstatus="live">Live</button>
+              <button class="tt-tab" data-matchstatus="completed">Completed</button>
+              <button class="tt-tab" data-matchstatus="cancelled">Cancelled</button>
+            </div>
+            <div style="overflow-x:auto;margin-top:12px"><table class="stat-table" id="adminMatchesTable"><tbody><tr><td>Loading…</td></tr></tbody></table></div>
+          </section>
+
+          <section class="card" id="adminMatchFormCard" style="display:none;margin-top:16px">
+            <div class="row-between"><div class="card-title" id="adminMatchFormTitle">Create Match</div><button class="dr-btn" id="adminMatchCancelBtn" style="width:auto">Cancel</button></div>
+            <div class="fp-calc-grid" style="margin-top:14px">
+              <div class="field-group"><label>Match ID</label><input class="select-field" id="adminMatchId" placeholder="e.g. IPL_2026_001"></div>
+              <div class="field-group"><label>Team 1</label><input class="select-field" id="adminMatchTeam1" placeholder="Team 1"></div>
+              <div class="field-group"><label>Team 2</label><input class="select-field" id="adminMatchTeam2" placeholder="Team 2"></div>
+              <div class="field-group"><label>Match date/time (IST)</label><input class="select-field" id="adminMatchDate" type="datetime-local"></div>
+              <div class="field-group"><label>Venue</label><input class="select-field" id="adminMatchVenue" placeholder="Venue"></div>
+              <div class="field-group"><label>Tournament / Series</label><input class="select-field" id="adminMatchSeries" placeholder="Tournament or series"></div>
+              <div class="field-group"><label>Format</label><select class="select-field" id="adminMatchType"><option>T20</option><option>ODI</option><option>TEST</option></select></div>
+              <div class="field-group"><label>Match status</label><select class="select-field" id="adminMatchStatus"><option value="upcoming">Upcoming</option><option value="live">Live</option><option value="completed">Completed</option><option value="cancelled">Cancelled</option></select></div>
+              <div class="field-group"><label>City</label><input class="select-field" id="adminMatchCity" placeholder="City"></div>
+              <div class="field-group"><label>Notes</label><input class="select-field" id="adminMatchNotes" placeholder="Optional notes"></div>
+            </div>
+            <div style="margin-top:14px"><button class="btn btn-generate" id="adminMatchSaveBtn" style="width:auto">Save Match</button></div>
+            <div id="adminMatchFormMsg" class="inline-error" style="display:none;margin-top:10px"></div>
+          </section>
+        </div><!-- /adminTabMatches -->
+
+        <!-- ===== TAB: MATCH TEAMS (User Section feature — connects to User App) ===== -->
+        <div class="admin-tab-panel" id="adminTabMatchTeams" style="display:none">
+          <!-- SUB-TAB SWITCHER FOR ADMIN TEAM GENERATION -->
+          <section class="card" style="margin-bottom:16px;padding:12px 16px">
+            <div class="row-between">
+              <div class="tt-tabs-inline" id="adminGenModeTabs">
+                <button class="tt-tab active" data-genmode="ai">🤖 Auto AI Generator</button>
+                <button class="tt-tab" data-genmode="manual">✎ Manual Team Builder</button>
+              </div>
+              <span class="powered-tag" style="background:rgba(139,92,246,0.2);color:#a78bfa">PostgreSQL Real Data Engine</span>
+            </div>
+          </section>
+
+          <!-- ===== MODE 1: AUTO AI GENERATOR ===== -->
+          <div id="adminGenModeAi">
+            <section class="card generator-card" style="margin-bottom:16px;background:linear-gradient(135deg, rgba(30,27,75,0.8), rgba(15,23,42,0.95));border:1px solid rgba(139,92,246,0.3)">
+              <div class="card-title">⚙️ Auto AI Generator Input</div>
+              <div class="card-sub" style="margin-bottom:12px">Select teams &amp; venue — ML Engine will pull real PostgreSQL stats and compute optimal XIs.</div>
+              <div class="fp-calc-grid">
+                <div class="field-group"><label>Team 1</label><input class="select-field" id="adminGenTeam1" list="adminTeamsList" placeholder="Select or type team (e.g. India / MI)"></div>
+                <div class="field-group"><label>Team 2</label><input class="select-field" id="adminGenTeam2" list="adminTeamsList" placeholder="Select or type team (e.g. Pakistan / CSK)"></div>
+                <div class="field-group"><label>Venue</label><input class="select-field" id="adminGenVenue" list="adminVenuesList" placeholder="Select or type venue (e.g. Wankhede Stadium)"></div>
+                <div class="field-group"><label>Match Format</label>
+                  <select class="select-field" id="adminGenMatchType">
+                    <option value="T20">T20</option>
+                    <option value="ODI">ODI</option>
+                    <option value="TEST">TEST</option>
+                  </select>
+                </div>
+                <div class="field-group"><label>Select Contest</label>
+                  <select class="select-field" id="adminGenContest">
+                    <option value="grand_league">Grand League (Risk + Differential)</option>
+                    <option value="head2head">Head to Head (Safe Picks)</option>
+                  </select>
+                </div>
+                <div class="field-group"><label>Must Include Players</label><input class="select-field" id="adminGenMustInclude" placeholder="e.g. V Kohli, R Sharma"></div>
+                <div class="field-group"><label>Must Exclude Players</label><input class="select-field" id="adminGenMustExclude" placeholder="e.g. J Bumrah"></div>
+                
+                <div class="field-group">
+                  <label>Select Team Count</label>
+                  <div class="team-type-tabs" id="adminGenTtTabs">
+                    <button type="button" class="tt-tab" data-admintt="1">1 Team</button>
+                    <button type="button" class="tt-tab" data-admintt="10">10 Teams</button>
+                    <button type="button" class="tt-tab" data-admintt="20">20 Teams</button>
+                    <button type="button" class="tt-tab active" data-admintt="30">30 Teams</button>
+                    <button type="button" class="tt-tab" data-admintt="40">40 Teams</button>
+                    <button type="button" class="tt-tab" data-admintt="50">50 Teams</button>
+                  </div>
+                </div>
+              </div>
+
+              <div style="display:flex;gap:10px;margin-top:14px">
+                <button class="btn btn-generate" id="adminAutoGenerateBtn" style="width:auto">⚡ Generate AI Team(s)</button>
+                <button class="btn btn-outline-purple" id="adminHistoryBtn" style="width:auto">🕘 Best XI From History</button>
+              </div>
+              <div id="adminGenMsg" class="inline-error" style="display:none;margin-top:10px"></div>
+            </section>
+          </div><!-- /adminGenModeAi -->
+
+          <!-- ===== MODE 2: MANUAL TEAM BUILDER ===== -->
+          <div id="adminGenModeManual" style="display:none">
+            <!-- Global Teams Datalist for Autocomplete (Dynamically populated from DB) -->
+            <datalist id="adminTeamsList"></datalist>
+
+            <!-- Global Venues Datalist for Autocomplete (Dynamically populated from DB) -->
+            <datalist id="adminVenuesList"></datalist>
+
+            <section class="card generator-card" style="margin-bottom:16px;background:linear-gradient(135deg, rgba(30,27,75,0.8), rgba(15,23,42,0.95));border:1px solid rgba(139,92,246,0.3)">
+              <div class="card-title">✎ Manual Team Builder Input</div>
+              <div class="card-sub" style="margin-bottom:12px">Select team name or type custom — click "Auto-fill Squad from AI" to instantly load full DB squad with real Dream11 credits!</div>
+
+              <div class="manual-teams-grid" style="margin-top:12px">
+                <!-- Team 1 input -->
+                <div class="card manual-team-card">
+                  <div class="field-group">
+                    <label>Team 1 Name</label>
+                    <input class="select-field" id="adminMbTeam1Name" list="adminTeamsList" placeholder="Select or type team (e.g. India / Mumbai Indians)">
+                    <button type="button" class="btn btn-outline-purple squad-autofill-btn" id="adminMbTeam1AutoBtn" style="margin-top:6px;width:100%">🧁 Auto-fill Squad from AI</button>
+                    <div class="bulk-player-status" id="adminMbTeam1AutoStatus"></div>
+                  </div>
+                  <div class="field-group" style="margin-top:10px">
+                    <label>Bulk Paste Players (11 names, 1 per line)</label>
+                    <textarea class="select-field bulk-player-box" id="adminMbTeam1Bulk" rows="4" placeholder="Rohit Sharma&#10;Virat Kohli&#10;KL Rahul..."></textarea>
+                    <button type="button" class="btn btn-outline-purple bulk-paste-btn" id="adminMbTeam1BulkBtn" style="margin-top:8px;width:100%">📋 Paste &amp; Auto-fill 11</button>
+                    <div class="bulk-player-status" id="adminMbTeam1Status"></div>
+                  </div>
+                  <div class="manual-player-list" id="adminMbTeam1List"></div>
+                  <button type="button" class="btn btn-outline-purple" id="adminMbTeam1AddBtn" style="margin-top:8px;width:100%">+ Add Player</button>
+                </div>
+
+                <!-- Team 2 input -->
+                <div class="card manual-team-card">
+                  <div class="field-group">
+                    <label>Team 2 Name</label>
+                    <input class="select-field" id="adminMbTeam2Name" list="adminTeamsList" placeholder="Select or type team (e.g. Pakistan / CSK)">
+                    <button type="button" class="btn btn-outline-purple squad-autofill-btn" id="adminMbTeam2AutoBtn" style="margin-top:6px;width:100%">🧁 Auto-fill Squad from AI</button>
+                    <div class="bulk-player-status" id="adminMbTeam2AutoStatus"></div>
+                  </div>
+                  <div class="field-group" style="margin-top:10px">
+                    <label>Bulk Paste Players (11 names, 1 per line)</label>
+                    <textarea class="select-field bulk-player-box" id="adminMbTeam2Bulk" rows="4" placeholder="Babar Azam&#10;Mohammad Rizwan&#10;Shaheen Afridi..."></textarea>
+                    <button type="button" class="btn btn-outline-purple bulk-paste-btn" id="adminMbTeam2BulkBtn" style="margin-top:8px;width:100%">📋 Paste &amp; Auto-fill 11</button>
+                    <div class="bulk-player-status" id="adminMbTeam2Status"></div>
+                  </div>
+                  <div class="manual-player-list" id="adminMbTeam2List"></div>
+                  <button type="button" class="btn btn-outline-purple" id="adminMbTeam2AddBtn" style="margin-top:8px;width:100%">+ Add Player</button>
+                </div>
+              </div>
+
+              <div class="fp-calc-grid" style="margin-top:16px">
+                <div class="field-group"><label>Venue (optional)</label><input class="select-field" id="adminMbVenue" list="adminVenuesList" placeholder="Select or type venue (e.g. Wankhede Stadium)"></div>
+                <div class="field-group"><label>Match Format</label>
+                  <select class="select-field" id="adminMbMatchType">
+                    <option value="T20">T20</option>
+                    <option value="ODI">ODI</option>
+                    <option value="TEST">TEST</option>
+                  </select>
+                </div>
+                <div class="field-group"><label>Select Contest</label>
+                  <select class="select-field" id="adminMbContest">
+                    <option value="grand_league">Grand League</option>
+                    <option value="head2head">Head to Head</option>
+                  </select>
+                </div>
+                <div class="field-group"><label>Must Include Players</label><input class="select-field" id="adminMbMustInclude" placeholder="e.g. V Kohli"></div>
+                <div class="field-group"><label>Must Exclude Players</label><input class="select-field" id="adminMbMustExclude" placeholder="e.g. J Bumrah"></div>
+                <div class="field-group">
+                  <label>Select Team Count</label>
+                  <div class="team-type-tabs" id="adminMbTtTabs">
+                    <button type="button" class="tt-tab" data-admintt="1">1 Team</button>
+                    <button type="button" class="tt-tab" data-admintt="10">10 Teams</button>
+                    <button type="button" class="tt-tab" data-admintt="20">20 Teams</button>
+                    <button type="button" class="tt-tab active" data-admintt="30">30 Teams</button>
+                    <button type="button" class="tt-tab" data-admintt="40">40 Teams</button>
+                    <button type="button" class="tt-tab" data-admintt="50">50 Teams</button>
+                  </div>
+                </div>
+              </div>
+
+              <button class="btn btn-generate" id="adminMbGenerateBtn" style="width:auto;margin-top:12px">⚡ Build Best XI From Manual Squad</button>
+              <div id="adminMbMsg" class="inline-error" style="display:none;margin-top:10px"></div>
+            </section>
+          </div><!-- /adminGenModeManual -->
+
+          <!-- ===== SHARED VISUAL STUDIO (PITCH FIELD + REAL DATA RECOMMENDATIONS + BREAKDOWN) ===== -->
+          <section class="card" style="margin-bottom:16px;background:linear-gradient(135deg, rgba(15,23,42,0.9), rgba(30,27,75,0.7));border:1px solid rgba(139,92,246,0.3)">
+            <div class="row-between">
+              <div class="card-title">🏟️ Real Data Pitch Visualizer &amp; Breakdown</div>
+              <span class="powered-tag" style="background:rgba(16,185,129,0.2);color:#34d399">Live Preview</span>
+            </div>
+
+            <!-- Real Data Pitch Recommendations Banner -->
+            <div id="adminRealDataInsight" style="margin:12px 0;padding:12px 16px;background:rgba(30,41,59,0.8);border-radius:8px;border-left:4px solid #8b5cf6">
+              <div style="font-weight:600;color:#c084fc;margin-bottom:4px">📊 Real Data Recommendations &amp; Pitch Insights</div>
+              <div id="adminRealDataText" class="card-sub" style="font-size:13px">Select teams or paste squad above and click Generate to see real pitch recommendations and player projections.</div>
+            </div>
+
+            <div class="generator-grid-2" style="margin-top:14px">
+              <!-- Pitch Preview for Admin -->
+              <div class="gen-pitch-wrap">
+                <div class="row-between" style="margin-bottom:6px">
+                  <div class="card-title" style="margin:0">Generated XI Pitch Diagram</div>
+                  <div class="row-gap">
+                    <div class="mini-stat"><span>Credits Left</span><b id="adminCreditsLeft">—</b></div>
+                    <div class="mini-stat"><span>Projected Pts</span><b id="adminTeamRating">—</b></div>
+                  </div>
+                </div>
+                <div class="pitch-field" id="adminPitchField">
+                  <div class="pf-placeholder">Generate team above to render interactive pitch visualizer.</div>
+                </div>
+              </div>
+
+              <!-- Summary Card -->
+              <div class="gen-summary">
+                <div class="card summary-card">
+                  <div class="card-title">Team Breakdown</div>
+                  <div class="summary-row"><span>Total Credits</span><b id="adminTotalCredits">— / —</b></div>
+                  <div class="summary-row"><span>WK</span><b id="adminCountWK">—</b></div>
+                  <div class="summary-row"><span>BAT</span><b id="adminCountBAT">—</b></div>
+                  <div class="summary-row"><span>AR</span><b id="adminCountAR">—</b></div>
+                  <div class="summary-row"><span>BOWL</span><b id="adminCountBOWL">—</b></div>
+                </div>
+                <div class="card summary-card">
+                  <div class="summary-row"><span>Captain (C)</span></div>
+                  <div class="cap-row"><div class="cap-avatar" id="adminCapAvatar">—</div><b id="adminCapName">—</b></div>
+                  <div class="summary-row" style="margin-top:10px"><span>Vice Captain (VC)</span></div>
+                  <div class="cap-row"><div class="cap-avatar" id="adminVcAvatar">—</div><b id="adminVcName">—</b></div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- SHARED Alternate Lineups Grid -->
+          <section class="card" style="margin-bottom:16px">
+            <div class="row-between">
+              <div class="card-title">Generated Line-ups</div>
+              <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+                <span class="powered-tag">Click to Select &amp; Preview</span>
+                <button type="button" class="btn btn-generate" id="adminPublishAllGenBtn" style="background:linear-gradient(135deg, #10b981, #059669);color:#ffffff;border:none;padding:6px 12px;font-size:12px;border-radius:4px;font-weight:600;cursor:pointer">🚀 Publish ALL Generated Teams (1-Click)</button>
+                <button type="button" class="dr-btn" id="adminClearGenTeamsBtn" style="background:rgba(239,68,68,0.2);color:#ef4444;border:1px solid rgba(239,68,68,0.4);padding:4px 10px;font-size:12px;border-radius:4px;cursor:pointer">🗑️ Clear Preview</button>
+              </div>
+            </div>
+            <div class="rec-teams-grid" id="adminRecTeamsGrid"><div class="rec-placeholder">Generate teams above to view line-ups.</div></div>
+          </section>
+
+          <!-- SHARED SAVE & PUBLISH FORM -->
+          <section class="card">
+            <div class="card-title">💾 Save &amp; 📢 Publish Team to Subscribed Users</div>
+            <div class="card-sub" style="margin:6px 0 12px">
+              Generated XI is auto-filled below. Set match date/time (IST) and click Publish to schedule the team, or Save Team to store in database.
+            </div>
+            <div class="fp-calc-grid">
+              <input class="select-field" id="amtMatchLabel" placeholder="Match label (e.g. MI vs CSK)">
+              <input class="select-field" id="amtTeam1" placeholder="Team 1">
+              <input class="select-field" id="amtTeam2" placeholder="Team 2">
+              <input class="select-field" id="amtVenue" placeholder="Venue">
+              <input class="select-field" id="amtMatchDate" type="datetime-local" placeholder="Match start time (IST)" aria-label="Match start time in India Standard Time" title="India Standard Time (IST)">
+              <input class="select-field" id="amtTeamName" placeholder="Team name (e.g. Admin's Pick)">
+              <input class="select-field" id="amtCaptain" placeholder="Captain">
+              <input class="select-field" id="amtViceCaptain" placeholder="Vice Captain">
+            </div>
+            <textarea class="select-field" id="amtPlayers" style="width:100%;margin-top:10px;min-height:70px" placeholder="Players — comma separated (11 names)"></textarea>
+            <textarea class="select-field" id="amtNotes" style="width:100%;margin-top:10px;min-height:50px" placeholder="Notes (optional)"></textarea>
+            <div style="display:flex;gap:12px;margin-top:14px;flex-wrap:wrap">
+              <button class="btn btn-generate" id="amtPublishBtn" style="width:auto">🚀 Publish Current XI to Users</button>
+              <button class="dr-btn" id="amtCancelEditBtn" type="button" style="display:none;width:auto">Cancel Edit</button>
+              <button class="btn btn-generate" id="amtPublishAllBtn" style="background:linear-gradient(135deg, #10b981, #059669);width:auto">📢 Publish ALL 30+ Generated Teams to Users</button>
+            </div>
+            <div id="amtPublishMsg" class="inline-error" style="display:none;margin-top:10px"></div>
+          </section>
+
+          <section class="card" style="margin-top:16px">
+            <div class="row-between">
+              <div class="card-title">Published Match Teams</div>
+              <div style="display:flex;gap:8px;align-items:center">
+                <button class="dr-btn" id="amtRefreshBtn" style="width:auto">↻ Refresh</button>
+                <button class="dr-btn" id="amtDeleteAllBtn" style="background:#dc2626;color:#ffffff;border:none;padding:6px 14px;border-radius:6px;font-weight:600;font-size:13px;cursor:pointer">🗑️ Delete All Published Teams</button>
+              </div>
+            </div>
+            <div style="overflow-x:auto;margin-top:10px"><table class="stat-table" id="amtTable"><tbody><tr><td>Loading…</td></tr></tbody></table></div>
+          </section>
+
+          <section class="card" style="margin-top:16px">
+            <div class="row-between">
+              <div class="card-title">Match Team Audit Log</div>
+              <button class="dr-btn" id="amtAuditRefreshBtn" style="width:auto">↻ Refresh</button>
+            </div>
+            <div style="overflow-x:auto;margin-top:10px"><table class="stat-table" id="amtAuditTable"><tbody><tr><td>Loading…</td></tr></tbody></table></div>
+          </section>
+
+          <section class="card" id="adminPublishedPitchCard" style="display:none;margin-top:16px">
+            <div class="row-between">
+              <div class="card-title" id="adminPublishedPitchTitle">Published Team Pitch</div>
+              <button class="dr-btn" id="adminPublishedPitchCloseBtn" style="width:auto">Close</button>
+            </div>
+            <div class="gen-pitch-wrap" style="margin-top:14px">
+              <div class="pitch-field" id="adminPublishedPitchField"></div>
+            </div>
+          </section>
+        </div><!-- /adminTabMatchTeams -->
+
+        <!-- ===== TAB: SYSTEM ===== -->
+        <div class="admin-tab-panel" id="adminTabSystem" style="display:none">
+          <section class="grid-2">
+            <div class="card">
+              <div class="card-title">Cache Management</div>
+              <div class="card-sub" style="margin:6px 0 12px">Player-form cache clear/prune karo (fresh stats agli baar recompute honge).</div>
+              <div class="filter-bar" style="margin:0 0 10px">
+                <input class="select-field" id="adminCachePlayerInput" placeholder="Player name (blank = sab)">
+                <button class="dr-btn" id="adminCacheClearOneBtn" style="width:auto">Clear Player</button>
+              </div>
+              <div class="row-between">
+                <button class="dr-btn danger" id="adminCacheClearAllBtn" style="width:auto">Clear All Cache</button>
+                <button class="dr-btn" id="adminCachePruneBtn" style="width:auto">Prune Expired</button>
+              </div>
+              <div id="adminCacheResult" class="card-sub" style="margin-top:10px">—</div>
+            </div>
+
+            <div class="card">
+              <div class="card-title">Database &amp; Maintenance</div>
+              <div class="card-sub" style="margin:6px 0 12px">Backup lo ya fantasy points recalculate karo.</div>
+              <div class="row-between">
+                <button class="dr-btn" id="adminBackupBtn" style="width:auto">📦 Trigger Backup</button>
+                <button class="dr-btn" id="adminRecalcBtn" style="width:auto">♻ Recalculate FP</button>
+              </div>
+              <div id="adminMaintResult" class="card-sub" style="margin-top:10px">—</div>
+            </div>
+          </section>
+
+          <section class="grid-2" style="margin-top:16px">
+            <div class="card">
+              <div class="row-between"><div class="card-title">Prediction Logs</div><button class="dr-btn" id="adminPredLogsRefreshBtn" style="width:auto">↻</button></div>
+              <div class="venue-stat-grid" id="adminPredLogsCards" style="margin-top:12px"><div class="loading-row">Loading…</div></div>
+            </div>
+            <div class="card">
+              <div class="row-between"><div class="card-title">DB / WAL Health</div><button class="dr-btn" id="adminWalRefreshBtn" style="width:auto">↻</button></div>
+              <div class="venue-stat-grid" id="adminWalStatusCards" style="margin-top:12px"><div class="loading-row">Loading…</div></div>
+            </div>
+          </section>
+
+          <section class="card" style="margin-top:16px">
+            <div class="row-between"><div class="card-title">ML Model — Training Status &amp; Version</div><button class="dr-btn" id="adminModelRefreshBtn" style="width:auto">↻</button></div>
+            <div class="venue-stat-grid" id="adminModelCards" style="margin-top:14px"><div class="loading-row">Loading…</div></div>
+            <div class="grid-2" style="margin-top:14px">
+              <div>
+                <div class="card-sub" style="margin-bottom:6px">Batting Model — Top Features</div>
+                <div style="overflow-x:auto"><table class="stat-table" id="adminModelBatFeaturesTable"><tbody><tr><td>—</td></tr></tbody></table></div>
+              </div>
+              <div>
+                <div class="card-sub" style="margin-bottom:6px">Bowling Model — Top Features</div>
+                <div style="overflow-x:auto"><table class="stat-table" id="adminModelBowlFeaturesTable"><tbody><tr><td>—</td></tr></tbody></table></div>
+              </div>
+            </div>
+          </section>
+
+          <section class="card" style="margin-top:16px">
+            <div class="row-between"><div class="card-title">Seasons in DB</div><button class="dr-btn" id="adminSeasonsRefreshBtn" style="width:auto">↻</button></div>
+            <div style="overflow-x:auto;margin-top:12px"><table class="stat-table" id="adminSeasonsTable"><tbody><tr><td>Loading…</td></tr></tbody></table></div>
+          </section>
+
+          <section class="card" style="margin-top:16px">
+            <div class="row-between">
+              <div><div class="card-title">Data Validation</div><div class="card-sub">Coverage and import-integrity checks; no records are modified.</div></div>
+              <button class="dr-btn" id="adminDataValidationRefreshBtn" style="width:auto">↻ Refresh</button>
+            </div>
+            <div class="venue-stat-grid" id="adminDataQualityCards" style="margin-top:12px"><div class="loading-row">Loading…</div></div>
+            <div class="card-sub" style="margin-top:14px">IPL season coverage</div>
+            <div style="overflow-x:auto;margin-top:8px"><table class="stat-table" id="adminIPLSeasonCoverageTable"><tbody><tr><td>Loading…</td></tr></tbody></table></div>
+          </section>
+
+          <section class="card" style="margin-top:16px">
+            <div class="row-between">
+              <div><div class="card-title">Admin Activity Audit</div><div class="card-sub" id="adminAuditCount">—</div></div>
+              <div class="filter-bar" style="margin:0">
+                <input class="select-field" id="adminAuditActionInput" maxlength="120" placeholder="Filter by action">
+                <button class="dr-btn" id="adminAuditRefreshBtn" style="width:auto">↻ Refresh</button>
+              </div>
+            </div>
+            <div style="overflow-x:auto;margin-top:12px"><table class="stat-table" id="adminAuditLogsTable"><tbody><tr><td>Loading…</td></tr></tbody></table></div>
+            <div class="row-between" style="margin-top:10px">
+              <button class="dr-btn" id="adminAuditPrevBtn" style="width:auto">← Prev</button>
+              <span class="card-sub" id="adminAuditPageLabel">—</span>
+              <button class="dr-btn" id="adminAuditNextBtn" style="width:auto">Next →</button>
+            </div>
+          </section>
+
+          <section class="card" style="margin-top:16px">
+            <div class="row-between"><div class="card-title">Error Logs</div><span class="powered-tag" id="adminErrorLogsCount">—</span></div>
+            <div style="overflow-x:auto;margin-top:12px"><table class="stat-table" id="adminErrorLogsTable"><tbody><tr><td>Loading…</td></tr></tbody></table></div>
+            <div class="row-between" style="margin-top:10px">
+              <button class="dr-btn" id="adminErrPrevBtn" style="width:auto">← Prev</button>
+              <span class="card-sub" id="adminErrPageLabel">—</span>
+              <button class="dr-btn" id="adminErrNextBtn" style="width:auto">Next →</button>
+            </div>
+          </section>
+        </div><!-- /adminTabSystem -->
+
+      </div><!-- /adminPanelBox -->
+
+    </div><!-- /content -->
+  </div><!-- /main -->
+</div><!-- /app-shell -->
+
+<script src="admin.js?v=published-pitch-compact-1"></script>
+</body>
+</html>

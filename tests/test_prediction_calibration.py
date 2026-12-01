@@ -1,0 +1,83 @@
+from backend.prediction_engine import PlayerScore, captain_suggestions
+
+
+def test_captain_suggestions_prefers_confident_high_value_pick():
+    low_confidence = PlayerScore(
+        player_name="Low Confidence Leader",
+        role="BAT",
+        team="Team A",
+        credits=9.0,
+        base_score=60.0,
+        final_score=97.0,
+        ml_score=0.0,
+        form_bonus=4.0,
+        venue_bonus=3.0,
+        pitch_multiplier=1.0,
+        matchup_bonus=2.0,
+        phase_bonus=0.0,
+        consistency_bonus=2.0,
+        fielding_bonus=1.0,
+        opportunity_score=0.7,
+        playing_xi_certainty=0.5,
+        weighted_components={
+            "recent_form": 0.42,
+            "role": 0.5,
+            "pitch": 0.4,
+            "opposition": 0.45,
+            "venue": 0.4,
+            "playing_xi_certainty": 0.5,
+            "expected_opportunity": 0.5,
+        },
+        opposition_factor=0.9,
+        confidence_pct=48.0,
+        ownership_estimate=28.0,
+        is_differential=False,
+        risk_label="medium",
+        recent_runs=[20, 30, 41],
+        recent_wickets=[],
+        career_avg=31.0,
+        career_sr=125.0,
+        last_5_form=0.5,
+    )
+    high_confidence = PlayerScore(
+        player_name="High Confidence Leader",
+        role="AR",
+        team="Team B",
+        credits=9.5,
+        base_score=60.0,
+        final_score=108.0,
+        ml_score=0.0,
+        form_bonus=5.0,
+        venue_bonus=4.0,
+        pitch_multiplier=1.2,
+        matchup_bonus=4.0,
+        phase_bonus=0.0,
+        consistency_bonus=4.0,
+        fielding_bonus=2.0,
+        opportunity_score=0.9,
+        playing_xi_certainty=1.0,
+        weighted_components={
+            "recent_form": 0.86,
+            "role": 0.9,
+            "pitch": 0.9,
+            "opposition": 0.8,
+            "venue": 0.8,
+            "playing_xi_certainty": 1.0,
+            "expected_opportunity": 0.95,
+        },
+        opposition_factor=1.1,
+        confidence_pct=90.0,
+        ownership_estimate=18.0,
+        is_differential=False,
+        risk_label="low",
+        recent_runs=[25, 44, 52],
+        recent_wickets=[1, 2],
+        career_avg=42.0,
+        career_sr=150.0,
+        last_5_form=0.8,
+    )
+
+    caps, vcs = captain_suggestions([low_confidence, high_confidence], tier="basic")
+
+    assert caps[0]["player"] == "High Confidence Leader"
+    assert vcs[0]["player"] == "Low Confidence Leader"

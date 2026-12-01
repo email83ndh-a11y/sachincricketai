@@ -1,0 +1,88 @@
+# Environment Variables
+# Catch-all: koi bhi .env* file ignore, sirf .env.example allowed hai (template,
+# koi real secret nahi). Pehle .env.backup yahan cover nahi ho raha tha aur zip
+# mein real keys ke saath present mil gaya — isliye ab explicit catch-all rakha.
+.env*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+pip-wheel-metadata/
+share/python-wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# Virtual Environments
+.venv/
+venv/
+ENV/
+env/
+.venv
+venv
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+.project
+.pydevproject
+.settings/
+
+# ML Models & Data
+ml/saved_models/*.pkl
+ml/saved_models/*.joblib
+data/raw_matches/*.json
+data/raw_matches/*.zip
+
+# Database Backups (too large)
+database/backups/
+
+# Testing
+.pytest_cache/
+.coverage
+htmlcov/
+.tox/
+.hypothesis/
+
+# Streamlit
+.streamlit/
+*.streamlit.run
+
+# Logs
+*.log
+logs/
+
+# Cache
+.cache/
+*.cache
+
+# OS
+Thumbs.db
+.AppleDouble
+.LSOverride
+
+# Temporary files
+tmp/
+temp/
+*.tmp

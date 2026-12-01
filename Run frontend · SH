@@ -1,0 +1,36 @@
+#!/bin/bash
+echo "============================================"
+echo "  Cricket AI Frontend"
+echo "============================================"
+echo ""
+echo "[+] Starting frontend on http://localhost:5500"
+
+SCRIPT_PATH="${BASH_SOURCE[0]}"
+SCRIPT_DIR="${SCRIPT_PATH%/*}"
+if [ "$SCRIPT_DIR" = "$SCRIPT_PATH" ]; then
+    SCRIPT_DIR="."
+fi
+SCRIPT_DIR="$(cd -- "$SCRIPT_DIR" && pwd)"
+cd "$SCRIPT_DIR" || exit 1
+
+# Open browser (works on Linux and Mac)
+if { command -v lsof &> /dev/null && lsof -tiTCP:5500 -sTCP:LISTEN &> /dev/null; } || { [ -x /usr/sbin/lsof ] && /usr/sbin/lsof -tiTCP:5500 -sTCP:LISTEN &> /dev/null; }; then
+    echo "[+] Frontend is already running on http://localhost:5500"
+elif command -v xdg-open &> /dev/null; then
+    xdg-open "http://localhost:5500" &
+elif command -v open &> /dev/null; then
+    open "http://localhost:5500" &
+fi
+
+if { command -v lsof &> /dev/null && lsof -tiTCP:5500 -sTCP:LISTEN &> /dev/null; } || { [ -x /usr/sbin/lsof ] && /usr/sbin/lsof -tiTCP:5500 -sTCP:LISTEN &> /dev/null; }; then
+    exit 0
+fi
+
+if [ -x "$SCRIPT_DIR/venv/bin/python" ]; then
+    "$SCRIPT_DIR/venv/bin/python" -m http.server 5500 --directory "$SCRIPT_DIR/frontend"
+elif command -v python3 &> /dev/null; then
+    python3 -m http.server 5500 --directory "$SCRIPT_DIR/frontend"
+else
+    echo "[!] Python 3 was not found. Activate the project virtual environment or install Python 3." >&2
+    exit 1
+fi

@@ -1,0 +1,28 @@
+@echo off
+title Cricket AI - Frontend
+
+echo ============================================
+echo   Cricket AI Frontend
+echo ============================================
+echo.
+
+REM Start a simple HTTP server for the frontend
+echo [+] Starting frontend on http://localhost:3000
+echo [+] Opening browser...
+echo.
+
+REM Open browser after 1 second
+start "" timeout /t 1 /nobreak >nul
+start "" "http://localhost:3000"
+
+REM Use Python's built-in HTTP server
+cd ..
+netstat -ano | findstr ":3000" >nul
+if not errorlevel 1 (
+	echo [+] Frontend is already running on http://localhost:3000
+	start "" "http://localhost:3000"
+	exit /b 0
+)
+python -m http.server 3000
+
+pause

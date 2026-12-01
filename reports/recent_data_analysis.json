@@ -1,0 +1,38 @@
+{
+  "total_matches": 18316,
+  "unique_match_ids": 18316,
+  "oldest_match_date": "2001-12-19",
+  "latest_match_date": "2026-09-17",
+  "matches_by_format": {
+    "ODI": 2576,
+    "MDM": 2217,
+    "Test": 895,
+    "IT20": 240,
+    "T20": 10678,
+    "ODM": 1710
+  },
+  "unique_venues_matches": 722,
+  "unique_teams": 370,
+  "matches_missing_date": 0,
+  "invalid_match_records": 0,
+  "duplicate_match_records": 0,
+  "total_player_match_records": 278036,
+  "unique_player_ids": 5071,
+  "unique_player_names": 5071,
+  "unique_teams_pms": 364,
+  "pms_by_format": {
+    "IT20": 1864,
+    "MDM": 36567,
+    "ODI": 29487,
+    "ODM": 26111,
+    "T20": 173244,
+    "Test": 10763
+  },
+  "duplicate_player_match_records": 0,
+  "invalid_player_records": 0,
+  "missing_player_ids": 0,
+  "total_ball_by_ball": 10687860,
+  "total_prediction_log": 5423,
+  "total_feature_store": 0,
+  "total_player_registry": 477742
+}

@@ -1,0 +1,1577 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cricket AI — Fantasy Dashboard</title>
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="professional.css">
+<script src="legal.js" defer></script>
+<script>
+  (function() {
+    try {
+      var saved = localStorage.getItem('cricket_theme') || 'light';
+      saved = saved === 'dark' ? 'dark' : 'light';
+      document.documentElement.setAttribute('data-theme', saved);
+    } catch(e) {
+      document.documentElement.setAttribute('data-theme', 'light');
+    }
+  })();
+</script>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<!-- Optional local override; otherwise script.js loads the public client ID from /public-config. -->
+</head>
+<body>
+
+<div id="apiStatusBanner" class="api-banner" role="alert" aria-live="assertive" style="display:none"></div>
+
+<!-- Public entry point. The dashboard shell stays hidden until authentication succeeds. -->
+<section class="landing-screen" id="landingScreen" style="display:none">
+  <div class="auth-stage">
+    <div class="auth-mobile-hero">
+      <button class="auth-back-btn" type="button" aria-label="Back">←</button>
+      <div class="auth-mobile-brand"><span class="landing-brand-mark">🏏</span><div><b>Cricket<span>AI</span></b><small>Analyze · Predict · Learn</small></div></div>
+    </div>
+    <div class="auth-brand-lockup"><span class="landing-brand-mark">🏏</span><div><b>Cricket<span>AI</span></b><small>Analyze · Predict · Learn</small></div></div>
+    <div class="auth-card-grid">
+      <form class="auth-entry-card auth-entry-light" id="landingSignInForm">
+        <div class="auth-mode-switch"><button type="button" class="active" id="authModeSignIn">Sign In</button><button type="button" id="authModeSignUp">Sign Up</button></div>
+        <div class="auth-card-kicker">WELCOME BACK</div><h1>Sign In</h1><p>Continue to your account and explore cricket statistics and fantasy analysis.</p>
+        <label class="auth-entry-input"><span aria-hidden="true">✉</span><input id="landingLoginIdentifier" type="text" placeholder="Username, email or phone" autocomplete="username" aria-label="Username, email or phone" required></label>
+        <label class="auth-entry-input"><span aria-hidden="true">▣</span><input id="landingLoginPassword" type="password" placeholder="Password" autocomplete="current-password" aria-label="Password" required><button class="auth-password-toggle" type="button" data-target="landingLoginPassword" aria-label="Show password" onclick="toggleLandingPassword('landingLoginPassword', this)">👁</button></label>
+        <div class="auth-entry-options"><label><input type="checkbox" checked> Remember me</label><button type="button" id="landingForgotBtn">Forgot Password?</button></div>
+        <button class="auth-entry-submit" type="submit">Sign In <b>→</b></button>
+        <div class="auth-entry-divider"><span>Or continue with</span></div>
+        <label class="auth-entry-check google-terms-consent"><input class="google-terms-accepted" type="checkbox"> I agree to the <a href="terms.html" target="_blank" rel="noopener noreferrer">Terms</a> and <a href="privacy.html" target="_blank" rel="noopener noreferrer">Privacy Policy</a> for Google sign-in.</label>
+        <div class="auth-social-row"><div class="auth-google-target" id="landingGoogleSignInBtn"><button type="button" class="google-fallback-btn">Google</button></div></div>
+        <div class="auth-entry-switch">Don’t have an account? <button type="button" id="landingCardSignUpBtn">Sign Up</button></div>
+        <div id="landingLoginError" class="inline-error" style="display:none"></div>
+      </form>
+      <form class="auth-entry-card auth-entry-dark" id="landingSignUpForm">
+        <div class="auth-mode-switch"><button type="button" id="authModeSignInRight">Sign In</button><button type="button" class="active" id="authModeSignUpRight">Sign Up</button></div>
+        <div class="auth-card-kicker">GET STARTED</div><h1>Create Account</h1><p>Get started and be part of the smarter fantasy cricket community.</p>
+        <label class="auth-entry-input"><span aria-hidden="true">♙</span><input id="landingRegName" placeholder="Full Name" autocomplete="name" aria-label="Full name" required></label>
+        <label class="auth-entry-input"><span aria-hidden="true">✉</span><input id="landingRegEmail" type="email" placeholder="Email address" autocomplete="off" aria-label="Email address" required></label>
+        <label class="auth-entry-input"><span aria-hidden="true">▣</span><input id="landingRegPassword" type="password" placeholder="Password" autocomplete="new-password" aria-label="Password" required minlength="8"><button class="auth-password-toggle" type="button" data-target="landingRegPassword" aria-label="Show password" onclick="toggleLandingPassword('landingRegPassword', this)">👁</button></label>
+        <label class="auth-entry-input"><span aria-hidden="true">▣</span><input id="landingRegUsername" placeholder="Username" autocomplete="username" aria-label="Username" required></label>
+        <label class="auth-entry-check"><input id="landingTermsAccepted" class="google-terms-accepted" type="checkbox" required> I agree to the <a href="terms.html" target="_blank" rel="noopener noreferrer">Terms of Service</a> and <a href="privacy.html" target="_blank" rel="noopener noreferrer">Privacy Policy</a></label>
+        <button class="auth-entry-submit" type="submit">Sign Up <b>→</b></button>
+        <div class="auth-social-row"><div class="auth-google-target" id="landingGoogleSignUpBtn"><button type="button" class="google-fallback-btn">Google</button></div></div>
+        <div class="auth-entry-switch">Already have an account? <button type="button" id="landingCardSignInBtn">Sign In</button></div>
+        <div id="landingRegisterError" class="inline-error" style="display:none"></div>
+      </form>
+    </div>
+    <div class="auth-mobile-stats"><span>♟ <b>Player stats</b><small>Historical performance</small></span><span>🏏 <b>Match analysis</b><small>Venue and matchup context</small></span><span>📊 <b>AI-assisted</b><small>Predictions are estimates</small></span></div>
+    <div class="auth-trust-row"><span>For information and analysis only — predictions are not guarantees of results.</span><span>No contest entry fees or winnings are handled by Cricket AI.</span></div>
+  </div>
+</section>
+
+<div class="app-shell" id="appShell" style="display:flex">
+
+  <!-- ============ SIDEBAR ============ -->
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="brand-mark">🏏</div>
+      <div>
+        <div class="brand-name">CRICKET <span>AI</span></div>
+        <div class="brand-tag">Smarter Cricket Insights</div>
+      </div>
+    </div>
+
+    <nav class="side-nav">
+      <a class="side-link active" data-page="dashboard"><i>▦</i> Dashboard</a>
+      <a class="side-link" data-page="matchteams"><i>🏏</i> Match Teams (by Admin)</a>
+      <a class="side-link" data-page="live"><i>●</i> Live Matches</a>
+      <a class="side-link" data-page="stats"><i>◔</i> Player Stats</a>
+      <a class="side-link" data-page="analysis"><i>▤</i> Match Analysis</a>
+      <a class="side-link" data-page="venue"><i>⬢</i> Venue Analysis</a>
+      <a class="side-link" data-page="rankings"><i>▲</i> Rankings</a>
+      <a class="side-link" data-page="h2h"><i>⚔</i> Head-to-Head</a>
+      <a class="side-link" data-page="insights"><i>✨</i> AI Insights</a>
+      <a class="side-link" data-page="myteams"><i>☆</i> My Saved Teams</a>
+      <a class="side-link" data-page="subscription"><i>♛</i> Subscription</a>
+      <a class="side-link" data-page="payments"><i>▣</i> Payment History</a>
+      <a class="side-link" data-page="settings"><i>⚬</i> Settings</a>
+      <a class="side-link" data-page="logout"><i>⏻</i> Logout</a>
+    </nav>
+
+    <div class="upgrade-card">
+      <div class="upgrade-badge">👑 Upgrade to Premium</div>
+      <ul class="upgrade-list">
+        <li>✓ Advanced AI Teams</li>
+        <li>✓ Detailed Analytics</li>
+        <li>✓ Pitch &amp; Venue Report</li>
+        <li>✓ Ad-free Experience</li>
+      </ul>
+      <button class="btn btn-upgrade" id="sidebarUpgradeBtn">Upgrade Now</button>
+    </div>
+  </aside>
+
+  <div class="sidebar-scrim" id="sidebarScrim"></div>
+
+  <!-- ============ MAIN ============ -->
+  <div class="main">
+
+    <!-- TOP BAR -->
+    <header class="topbar">
+      <button class="icon-btn hamburger" id="hamburgerBtn">☰</button>
+      <h1 class="page-title" id="pageTitle">Dashboard</h1>
+      <nav class="dashboard-quick-nav" aria-label="Dashboard shortcuts">
+        <a data-page="dashboard">Home</a>
+        <a data-page="live">Matches</a>
+        <a data-page="analysis">Analysis</a>
+        <a data-page="myteams">My Teams</a>
+        <a data-page="payments">History</a>
+      </nav>
+      <div class="topbar-right">
+        <button class="btn-signup" id="topbarSignUpBtn" type="button">Sign Up</button>
+        <button class="btn btn-ghost-gold" id="topbarUpgradeBtn">👑 Upgrade Plan</button>
+        <button class="icon-btn theme-toggle-btn" id="themeToggleBtn" title="Toggle Light/Dark Mode" aria-label="Toggle Theme">☀️</button>
+        <button class="icon-btn bell-btn" id="bellBtn" title="Player alerts for the last generated team">🔔<span class="badge" id="alertBadge" style="display:none">0</span></button>
+        <div class="user-chip" id="userChip">
+          <div class="user-avatar" id="userAvatar">?</div>
+          <div>
+            <div class="user-name" id="userNameLabel">Guest</div>
+            <div class="user-plan" id="userPlanLabel">Not logged in</div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- SCROLLABLE CONTENT -->
+    <div class="content">
+
+      <!-- ================================================================
+           PAGE: DASHBOARD
+      ================================================================= -->
+      <div class="page-view active" id="page-dashboard">
+
+      <!-- ===== Row 1: Match hero + Pitch Report ===== -->
+      <section class="grid-2 dashboard-hero-row">
+        <div class="card match-hero">
+          <img
+            class="match-hero-image"
+            src="https://images.unsplash.com/photo-1531415074968-036ba1b575da?auto=format&fit=crop&w=1400&q=82"
+            alt="Cricket stadium under lights"
+            loading="eager"
+          >
+          <div class="match-hero-overlay" aria-hidden="true"></div>
+          <div class="match-hero-content">
+          <div class="match-hero-top">
+            <span class="chip-league" id="chipMatchType">—</span>
+            <span class="chip-stage">AI Prediction</span>
+            <span class="chip-stage chip-accuracy" id="dashAccuracyChip" style="cursor:pointer" title="Click to view Backtesting &amp; Model Accuracy Report">🎯 Model Accuracy: <b id="dashAccuracyVal">Loading…</b></span>
+          </div>
+          <div class="match-hero-body">
+            <div class="team-block">
+              <div class="team-logo" id="team1Logo">—</div>
+              <div class="team-name" id="team1NameLabel">Team 1</div>
+            </div>
+            <div class="match-vs">
+              <div class="vs-text">VS</div>
+              <div class="match-meta" id="winProbMeta">Win % —</div>
+              <div class="match-meta" id="battingFirstMeta">—</div>
+            </div>
+            <div class="team-block">
+              <div class="team-logo" id="team2Logo">—</div>
+              <div class="team-name" id="team2NameLabel">Team 2</div>
+            </div>
+          </div>
+          <div class="match-venue" id="matchVenueLabel">📍 —</div>
+          </div>
+        </div>
+
+        <div class="card match-intel-card">
+          <img
+            class="pitch-card-image"
+            src="https://images.unsplash.com/photo-1593766827228-8737b7f36e6b?auto=format&fit=crop&w=900&q=78"
+            alt="Cricket pitch close-up"
+            loading="lazy"
+          >
+          <div class="pitch-card-overlay" aria-hidden="true"></div>
+          
+          <div class="pitch-card-head">
+            <div>
+              <div class="card-title">Match Intelligence <span class="powered-tag">AI &amp; Venue Analytics</span></div>
+              <div class="pitch-card-kicker">Pitch · Weather · Venue · Toss · Expected Score · Advantage · Match Conditions</div>
+            </div>
+            <div class="pitch-card-icon" aria-hidden="true">🧠</div>
+          </div>
+
+          <!-- 7-Module Intelligence Grid -->
+          <div class="intel-module-grid">
+            <!-- 1. Pitch -->
+            <div class="intel-box">
+              <div class="intel-box-title"><i>🏟️</i> Pitch Report</div>
+              <div class="intel-stat-main">
+                <span class="pw-value pw-green" id="pitchTypeVal">—</span>
+                <span class="intel-badge" id="intelPitchHardness">—</span>
+              </div>
+              <div class="intel-sub" id="pitchAdviceSub">Surface, hardness &amp; bounce read</div>
+              <div class="intel-chips">
+                <span class="condition-chip"><i>◌</i> Dew <b id="dewVal">—</b></span>
+                <span class="condition-chip"><i>◆</i> Bounce <b id="intelPitchBounce">—</b></span>
+              </div>
+            </div>
+
+            <!-- 2. Weather -->
+            <div class="intel-box">
+              <div class="intel-box-title"><i>🌤️</i> Weather Conditions</div>
+              <div class="intel-stat-main">
+                <span class="pw-value" id="intelWeatherTemp">—°C</span>
+                <span class="intel-badge intel-badge-sky" id="intelWeatherCond">—</span>
+              </div>
+              <div class="intel-sub" id="intelWeatherSummary">Temp, rain risk &amp; wind</div>
+              <div class="intel-mini-stats">
+                <span>💧 Hum <b id="intelWeatherHumidity">—%</b></span>
+                <span>🌧️ Rain <b id="intelWeatherRain">—%</b></span>
+                <span>💨 Wind <b id="intelWeatherWind">— km/h</b></span>
+              </div>
+            </div>
+
+            <!-- 3. Venue -->
+            <div class="intel-box">
+              <div class="intel-box-title"><i>📍</i> Venue Profile</div>
+              <div class="intel-stat-main">
+                <span class="intel-highlight" id="intelVenueName">—</span>
+              </div>
+              <div class="intel-sub">1st Inn Avg <b id="intelVenue1stAvg">—</b> · 2nd Inn Avg <b id="intelVenue2ndAvg">—</b></div>
+              <div class="intel-mini-stats">
+                <span>📊 Matches <b id="intelVenueMatches">—</b></span>
+                <span>⚡ Pace/Spin <b id="intelVenuePaceSpin">—</b></span>
+              </div>
+            </div>
+
+            <!-- 4. Toss -->
+            <div class="intel-box">
+              <div class="intel-box-title"><i>🪙</i> Toss Intelligence</div>
+              <div class="intel-stat-main">
+                <span class="pw-value" id="tossDecisionVal">—</span>
+                <span class="intel-badge intel-badge-gold" id="intelTossOptimal">—</span>
+              </div>
+              <div class="intel-sub" id="tossPctSub">Bat 1st vs Field 1st Edge</div>
+              <div class="intel-sub-note" id="intelTossAdvice">—</div>
+            </div>
+
+            <!-- 5. Expected Score -->
+            <div class="intel-box">
+              <div class="intel-box-title"><i>📈</i> Expected Score</div>
+              <div class="intel-stat-main">
+                <span class="pw-value pw-blue" id="intelScoreInn1">—</span>
+                <span class="intel-badge" id="intelScorePar">Par: —</span>
+              </div>
+              <div class="intel-sub">2nd Inn Target: <b id="intelScoreInn2">—</b></div>
+              <div class="intel-mini-stats">
+                <span>⚡ Powerplay <b id="intelScorePP">—</b></span>
+                <span>🔥 Death <b id="intelScoreDeath">—</b></span>
+              </div>
+            </div>
+
+            <!-- 6. Batting/Bowling Advantage -->
+            <div class="intel-box">
+              <div class="intel-box-title"><i>⚔️</i> Matchup Advantage</div>
+              <div class="intel-stat-main">
+                <span class="intel-highlight" id="intelAdvBatTeam">Batting: —</span>
+                <span class="intel-highlight" id="intelAdvBowlTeam">Bowling: —</span>
+              </div>
+              <div class="intel-sub" id="intelAdvEdge">Form &amp; condition edge</div>
+              <div class="intel-mini-stats">
+                <span>🏏 Bat Edge <b id="intelAdvBatEdge">—</b></span>
+                <span>🥎 Bowl Edge <b id="intelAdvBowlEdge">—</b></span>
+              </div>
+            </div>
+
+            <!-- 7. Match Conditions -->
+            <div class="intel-box intel-box-wide">
+              <div class="intel-box-title"><i>🌡️</i> Environment &amp; Match Conditions</div>
+              <div class="intel-cond-row">
+                <span class="intel-status-pill" id="intelCondStatus">—</span>
+                <span class="condition-chip"><i>🌙</i> <b id="intelCondDayNight">—</b></span>
+                <span class="condition-chip"><i>💦</i> <b id="intelCondDewRisk">—</b></span>
+                <span class="condition-chip"><i>⭐</i> Index <b id="intelCondEnvScore">—</b>/100</span>
+              </div>
+              <div class="pitch-analysis-strip" id="pitchAnalysisStrip">Surface, weather, toss edge &amp; match conditions summary will appear here.</div>
+            </div>
+          </div>
+
+          <!-- Toss Controls -->
+          <div class="toss-controls" aria-label="Toss update controls">
+            <label>Toss winner
+              <select class="select-field" id="pitchTossWinner">
+                <option value="">Not updated</option>
+              </select>
+            </label>
+            <label>Decision
+              <select class="select-field" id="pitchTossDecision">
+                <option value="">Awaiting toss</option>
+                <option value="bat">Bat first</option>
+                <option value="field">Field first</option>
+              </select>
+            </label>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== Row 2: AI Insights + Top Players ===== -->
+      <section class="grid-2">
+        <div class="card">
+          <div class="card-title">AI Match Insights <span class="powered-tag">Monte Carlo</span></div>
+          <div class="insight-grid">
+            <div class="insight-cell">
+              <div class="insight-label">Win Prediction</div>
+              <div class="insight-value insight-green" id="insightWinVal">—</div>
+              <div class="insight-sub" id="insightWinSub">—</div>
+            </div>
+            <div class="insight-cell">
+              <div class="insight-label">Projected Score (bat 1st)</div>
+              <div class="insight-value insight-blue" id="insightScoreVal">—</div>
+              <div class="insight-sub" id="insightScoreSub">—</div>
+            </div>
+            <div class="insight-cell">
+              <div class="insight-label">Top Fantasy Scorer</div>
+              <div class="insight-value insight-green" id="insightTopPlayerVal" style="font-size:15px">—</div>
+              <div class="insight-sub" id="insightTopPlayerSub">—</div>
+            </div>
+            <div class="insight-cell">
+              <div class="insight-label">Simulation Confidence</div>
+              <div class="insight-value insight-blue" id="insightConfidenceVal">—</div>
+              <div class="insight-sub" id="insightConfidenceSub">—</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="row-between">
+            <div class="card-title">Top Fantasy Point Scorers</div>
+            <a class="view-all" id="topPlayersFilterLabel"></a>
+          </div>
+          <div class="dashboard-filter-row" aria-label="Filter top players">
+            <select class="select-field dashboard-filter" id="topPlayersRoleFilter" aria-label="Filter by role">
+              <option value="ALL">All roles</option>
+              <option value="BAT">Batters</option>
+              <option value="BOWL">Bowlers</option>
+              <option value="AR">All-rounders</option>
+              <option value="WK">Wicketkeepers</option>
+            </select>
+            <select class="select-field dashboard-filter" id="topPlayersSortFilter" aria-label="Sort players">
+              <option value="points">Highest points</option>
+              <option value="name">Name A-Z</option>
+              <option value="team">Team</option>
+            </select>
+          </div>
+          <div id="topPlayersList" class="top-players-list"><div class="loading-row">Loading players…</div></div>
+        </div>
+      </section>
+
+      <!-- ===== Row 2B: Team comparison ===== -->
+      <section class="card team-comparison-card">
+        <div class="row-between">
+          <div>
+            <div class="card-title">Team Comparison</div>
+            <div class="card-sub">Win probability, projected scoring range and match edge</div>
+          </div>
+          <span class="powered-tag">Live model</span>
+        </div>
+        <div id="teamComparison" class="team-comparison-grid">
+          <div class="comparison-empty">Select a matchup to compare both teams.</div>
+        </div>
+      </section>
+
+      <!-- ===== Row 3: AI Team Generator ===== -->
+      <section class="card generator-card">
+        <div class="row-between">
+          <div>
+            <div class="card-title">AI Team Generator</div>
+            <div class="card-sub">Generate your best fantasy team with AI in 1 click — powered by your Cricsheet database</div>
+          </div>
+          <button class="btn btn-outline-purple">❓ How it Works?</button>
+        </div>
+
+        <div class="generator-grid">
+          <!-- Controls -->
+          <div class="gen-controls">
+            <div class="field-group">
+              <label>Team 1</label>
+              <div class="venue-combo-wrap team-combo-wrap">
+                <input class="select-field" id="team1Select" placeholder="Team 1 type ya select karo…" autocomplete="off">
+                <div class="venue-suggest team-suggest" style="display:none"></div>
+              </div>
+            </div>
+            <div class="field-group">
+              <label>Team 2</label>
+              <div class="venue-combo-wrap team-combo-wrap">
+                <input class="select-field" id="team2Select" placeholder="Team 2 type ya select karo…" autocomplete="off">
+                <div class="venue-suggest team-suggest" style="display:none"></div>
+              </div>
+            </div>
+            <div class="field-group">
+              <label>Venue</label>
+              <div class="venue-combo-wrap">
+                <input class="select-field" id="venueSelect" placeholder="Venue type karo…" autocomplete="off">
+                <div class="venue-suggest" style="display:none"></div>
+              </div>
+            </div>
+            <div class="field-group">
+              <label>Match Format</label>
+              <select class="select-field" id="matchTypeSelect"><option>Loading…</option></select>
+            </div>
+            <div class="field-group">
+              <label>Select Contest</label>
+              <select class="select-field" id="contestSelect">
+                <option value="grand_league">Grand League</option>
+                <option value="head2head">Head to Head</option>
+              </select>
+            </div>
+            <div class="field-group">
+              <label>Select Multi-Team Preset (1-Click Generator)</label>
+              <div class="team-type-tabs">
+                <button class="tt-tab active" data-tt="1">1 Team</button>
+                <button class="tt-tab" data-tt="3">3 Teams</button>
+                <button class="tt-tab" data-tt="5">5 GL Teams</button>
+                <button class="tt-tab" data-tt="10">10 GL Teams</button>
+                <button class="tt-tab" data-tt="20">20 GL Teams</button>
+              </div>
+            </div>
+            <button class="btn btn-generate" id="generateBtn">⚡ Generate AI Team(s)</button>
+            <div id="generatorError" class="inline-error" style="display:none"></div>
+
+            <div class="ai-analyze-box">
+              <div class="aa-title">AI will analyze:</div>
+              <ul class="aa-list">
+                <li>✓ Player Form &amp; Stats</li>
+                <li>✓ Venue &amp; Pitch Report</li>
+                <li>✓ Head to Head Records</li>
+                <li>✓ Monte-Carlo Match Simulation</li>
+                <li>✓ Recent Performance</li>
+                <li>✓ Credit-Optimised Selection</li>
+              </ul>
+            </div>
+          </div>
+
+          <!-- Pitch visual -->
+          <div class="gen-pitch-wrap">
+            <div class="row-between" style="margin-bottom:6px">
+              <div class="card-title" style="margin:0">AI Generated Team Visualizer</div>
+              <div class="row-gap">
+                <div class="mini-stat"><span>Credits Left</span><b id="creditsLeftVal">—</b></div>
+                <div class="mini-stat"><span>Projected Pts</span><b id="teamRatingVal">—</b></div>
+                <div class="mini-stat mini-stat-confidence"><span>Confidence</span><b id="teamConfidenceVal">—</b></div>
+              </div>
+            </div>
+            <div id="genMultiTeamControls" style="display:none;margin-bottom:10px"></div>
+            <div class="pitch-field" id="pitchField">
+              <div class="pf-placeholder">Select teams and click "Generate Team" to build your AI XI.</div>
+            </div>
+            <button class="btn btn-download" id="downloadTeamBtn">⬇ Download Current Team</button>
+          </div>
+
+          <!-- Team summary -->
+          <div class="gen-summary">
+            <div class="card summary-card">
+              <div class="card-title">Team Summary</div>
+              <div class="summary-row"><span>Total Credits</span><b id="totalCreditsVal">— / —</b></div>
+              <div class="summary-row"><span>WK</span><b id="countWK">—</b></div>
+              <div class="summary-row"><span>BAT</span><b id="countBAT">—</b></div>
+              <div class="summary-row"><span>AR</span><b id="countAR">—</b></div>
+              <div class="summary-row"><span>BOWL</span><b id="countBOWL">—</b></div>
+            </div>
+            <div class="card summary-card">
+              <div class="summary-row"><span><span class="role-label role-label-c">C</span> Captain</span></div>
+              <div class="cap-row"><div class="cap-avatar" id="capAvatar">—</div><b id="capName">—</b></div>
+              <div class="summary-row" style="margin-top:10px"><span><span class="role-label role-label-vc">VC</span> Vice Captain</span></div>
+              <div class="cap-row"><div class="cap-avatar" id="vcAvatar">—</div><b id="vcName">—</b></div>
+              <div class="summary-row" style="margin-top:10px"><span>Team Combination</span><b class="tag-balanced" id="teamComboTag">—</b></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== Row 4: Recent Form + Venue Record + Player Insights ===== -->
+      <section class="grid-3">
+        <div class="card">
+          <div class="row-between"><div class="card-title">Recent Form (Last 5 Matches)</div><span class="powered-tag">Real Data</span></div>
+          <div id="recentFormList" class="form-list"><div class="loading-row">Loading form…</div></div>
+        </div>
+
+        <div class="card">
+          <div class="row-between"><div class="card-title" id="venueRecordTitle">Venue Record</div><span class="powered-tag">Real Data</span></div>
+          <div class="venue-stat-grid" id="venueStatGrid">
+            <div class="venue-stat"><span>Matches Analyzed</span><b id="vMatches">—</b></div>
+            <div class="venue-stat"><span>Toss Win %</span><b id="vTossWin">—</b></div>
+            <div class="venue-stat"><span>1st Innings Avg</span><b id="vInn1">—</b></div>
+            <div class="venue-stat"><span>2nd Innings Avg</span><b id="vInn2">—</b></div>
+            <div class="venue-stat"><span>Spin Wickets %</span><b id="vSpin">—</b></div>
+            <div class="venue-stat"><span>Pace Wickets %</span><b id="vPace">—</b></div>
+          </div>
+          <div class="venue-support-tag" id="venueSupportTag">—</div>
+        </div>
+
+        <div class="card">
+          <div class="row-between"><div class="card-title">Player Insights</div><span class="powered-tag">Powered by AI</span></div>
+          <div class="insight-list" id="playerInsightsList"><div class="loading-row">Loading insights…</div></div>
+        </div>
+      </section>
+
+      <!-- ===== Row 5: Other Recommended Teams ===== -->
+      <section class="card">
+        <div class="row-between"><div class="card-title">Other AI Recommended Teams</div><span class="powered-tag">Real Data</span></div>
+        <div class="match-team-filter-row" aria-label="Filter recommended teams">
+          <select class="select-field match-team-filter" id="matchTeamStyleFilter" aria-label="Filter team style">
+            <option value="ALL">All styles</option>
+            <option value="SAFE">Safe</option>
+            <option value="BALANCED">Balanced</option>
+            <option value="GRAND_LEAGUE">Grand League</option>
+            <option value="DIFFERENTIAL">Differential</option>
+          </select>
+          <select class="select-field match-team-filter" id="matchTeamScoreFilter" aria-label="Filter projected points">
+            <option value="ALL">Any projected points</option>
+            <option value="70">70+ points</option>
+            <option value="80">80+ points</option>
+          </select>
+          <select class="select-field match-team-filter" id="matchTeamConfidenceFilter" aria-label="Filter confidence">
+            <option value="ALL">Any confidence</option>
+            <option value="80">80%+ confidence</option>
+            <option value="90">90%+ confidence</option>
+          </select>
+        </div>
+        <div class="rec-teams-grid" id="recTeamsGrid">
+          <div class="rec-placeholder">Generate a team above to see alternate line-ups here.</div>
+        </div>
+      </section>
+
+      <!-- ===== Feature strip ===== -->
+      <section class="feature-strip">
+        <div class="feature-item"><div class="feature-ico">🎯</div>AI Powered<br>Predictions</div>
+        <div class="feature-item"><div class="feature-ico">📊</div>Real-time Data<br>Analysis</div>
+        <div class="feature-item"><div class="feature-ico">✅</div>100% Data<br>Driven</div>
+        <div class="feature-item"><div class="feature-ico">🛡</div>Secure &amp;<br>Reliable</div>
+        <div class="feature-item"><div class="feature-ico">⚡</div>Fast &amp;<br>Easy to Use</div>
+      </section>
+
+      <!-- ===== Platform Stats ===== -->
+      <section class="card">
+        <div class="row-between"><div class="card-title">Platform Stats</div><span class="powered-tag">Live DB</span></div>
+        <div id="dbStatsRow" class="insight-grid"><div class="loading-row">Loading platform stats…</div></div>
+      </section>
+
+      </div><!-- /page-dashboard -->
+
+      <div class="page-view" id="page-generator">
+        <section class="card" style="text-align:center;padding:36px 20px;background:linear-gradient(135deg, rgba(30,27,75,0.8), rgba(15,23,42,0.95));border:1px solid rgba(139,92,246,0.3)">
+          <div style="font-size:48px;margin-bottom:12px">🛡️</div>
+          <div class="card-title" style="font-size:22px;margin-bottom:10px">Teams are Managed &amp; Generated by Admin</div>
+          <div class="card-sub" style="max-width:580px;margin:0 auto 24px;font-size:15px;line-height:1.6">
+            Team generator feature ko Admin Dashboard me transfer kar diya gaya hai.
+            Admin hamari ML Prediction Engine ka upayog karke historical data par based AI Fantasy Teams generate aur publish karta hai. Predictions estimates hain, guaranteed results nahi.
+            Subscribed users ko admin ke publish karte hi User Section me teams mil jaati hain!
+          </div>
+          <a class="btn btn-generate" data-page="matchteams" style="display:inline-block;width:auto;text-decoration:none;padding:12px 28px">🏏 Open Admin Match Teams</a>
+        </section>
+      </div><!-- /page-generator -->
+
+      <!-- ================================================================
+           PAGE: MANUAL TEAM BUILDER
+      ================================================================= -->
+      <div class="page-view" id="page-manual">
+        <section class="card" style="text-align:center;padding:36px 20px;background:linear-gradient(135deg, rgba(30,27,75,0.8), rgba(15,23,42,0.95));border:1px solid rgba(139,92,246,0.3)">
+          <div style="font-size:48px;margin-bottom:12px">🏏</div>
+          <div class="card-title" style="font-size:22px;margin-bottom:10px">Admin Published Match Teams</div>
+          <div class="card-sub" style="max-width:580px;margin:0 auto 24px;font-size:15px;line-height:1.6">
+            Subscribed users ke liye upcoming matches ki ready-to-use AI teams Admin dwara publish ki jaati hain.
+            Apne User Section mein jaakar upcoming match teams check karein.
+          </div>
+          <a class="btn btn-generate" data-page="matchteams" style="display:inline-block;width:auto;text-decoration:none;padding:12px 28px">✨ Open User Match Teams</a>
+        </section>
+      </div><!-- /page-manual -->
+
+      <!-- ================================================================
+           PAGE: LIVE MATCHES
+      ================================================================= -->
+      <div class="page-view" id="page-live">
+        <section class="card" id="providerLivePanel">
+          <div class="row-between">
+            <div>
+              <div class="card-title">Provider Live Cricket</div>
+              <div class="card-sub">Scores, toss, confirmed XI, incidents and ball updates from your configured feed.</div>
+            </div>
+            <div class="row-between" style="gap:10px">
+              <span class="powered-tag" id="liveProviderState">Checking feed…</span>
+              <button class="btn btn-generate" id="liveProviderRefreshBtn" style="width:auto;margin:0">↻ Refresh</button>
+            </div>
+          </div>
+          <div id="liveProviderMatches" class="data-list" style="margin-top:10px">
+            <div class="loading-row">Checking live feed configuration…</div>
+          </div>
+          <div class="grid-2" style="margin-top:12px">
+            <div id="liveProviderDetails" class="insight-list">
+              <div class="empty-hint">Select a provider match to view its live details.</div>
+            </div>
+            <div id="liveTeamLivePoints" class="insight-list">
+              <div class="empty-hint">Select a generated team and matching live match to track its points.</div>
+            </div>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="row-between">
+            <div class="card-title">Live Matches</div>
+            <div class="tt-tabs-inline" id="liveModeTabs">
+              <button class="tt-tab active" data-mode="browse">Browse &amp; Scorecard</button>
+              <button class="tt-tab" data-mode="replay">Live Replay</button>
+            </div>
+          </div>
+        </section>
+
+        <div id="liveBrowseMode">
+          <section class="card">
+            <div class="card-title">Browse Matches</div>
+            <div class="filter-bar">
+              <select class="select-field" id="liveTeamFilter"><option value="">Any Team</option></select>
+              <select class="select-field" id="liveVenueFilter"><option value="">Any Venue</option></select>
+              <select class="select-field" id="liveMatchTypeFilter"><option value="">Any Format</option></select>
+              <input class="select-field" id="liveSeasonFilter" placeholder="Season e.g. IPL 2024">
+              <button class="btn btn-generate" id="liveLoadBtn" style="width:auto;margin:0">🔍 Load Matches</button>
+            </div>
+          </section>
+
+          <section class="grid-2">
+            <div class="card">
+              <div class="row-between"><div class="card-title">Matches</div><span class="powered-tag" id="liveMatchCount">—</span></div>
+              <div id="liveMatchList" class="data-list"><div class="loading-row">Choose filters and load matches…</div></div>
+            </div>
+            <div class="card">
+              <div class="card-title" id="liveMatchDetailTitle">Match Detail</div>
+              <div id="liveMatchDetail" class="insight-list"><div class="loading-row">Select a match to view details.</div></div>
+            </div>
+          </section>
+
+          <section class="card">
+            <div class="row-between"><div class="card-title">Scorecard</div><span class="powered-tag">Ball-by-ball</span></div>
+            <div id="liveScorecard" class="data-list"><div class="loading-row">Select a match to view scorecard.</div></div>
+          </section>
+        </div><!-- /liveBrowseMode -->
+
+        <div id="liveReplayMode" style="display:none">
+          <section class="card">
+            <div class="row-between">
+              <div class="card-title">Replayable Matches</div>
+              <span class="powered-tag">Not a paid real-time feed — replays stored ball-by-ball data</span>
+            </div>
+            <div class="filter-bar">
+              <button class="btn btn-generate" id="liveCandidatesBtn" style="width:auto;margin:0">Load Replayable Matches</button>
+            </div>
+            <div id="liveCandidatesList" class="data-list" style="margin-top:10px"><div class="loading-row">Load matches eligible for live replay.</div></div>
+          </section>
+
+          <section class="card" id="liveReplayPanel" style="display:none">
+            <div class="row-between">
+              <div class="card-title" id="liveReplayTitle">Replay</div>
+              <span class="powered-tag" id="liveReplayBallLabel">—</span>
+            </div>
+            <input type="range" id="liveReplaySlider" min="0" max="0" value="0" style="width:100%;margin:10px 0">
+            <div class="grid-2">
+              <div>
+                <div class="pf-role-label" style="color:var(--text3);text-align:left;margin-bottom:8px">MATCH STATE</div>
+                <div id="liveReplayState" class="insight-list"></div>
+              </div>
+              <div>
+                <div class="pf-role-label" style="color:var(--text3);text-align:left;margin-bottom:8px">LIVE FANTASY POINTS</div>
+                <div id="liveReplayFantasy" class="data-list"></div>
+              </div>
+            </div>
+          </section>
+        </div><!-- /liveReplayMode -->
+
+        <section class="card">
+          <div class="row-between">
+            <div class="card-title">Wagon Wheel / Bowler Economy</div>
+            <span class="powered-tag">Pick a match above first</span>
+          </div>
+          <div class="filter-bar">
+            <input class="select-field" id="liveWagonPlayer" placeholder="Batsman name (for wagon wheel)">
+            <button class="btn btn-generate" id="liveWagonBtn" style="width:auto;margin:0">Wagon Wheel</button>
+            <input class="select-field" id="liveEcoBowler" placeholder="Bowler name (for economy trend)">
+            <button class="btn btn-generate" id="liveEcoBtn" style="width:auto;margin:0">Economy Trend</button>
+          </div>
+          <div id="liveWagonEcoResult" class="insight-list" style="margin-top:10px"></div>
+        </section>
+      </div><!-- /page-live -->
+
+      <!-- ================================================================
+           PAGE: PLAYER STATS
+      ================================================================= -->
+      <div class="page-view" id="page-stats">
+        <section class="grid-2">
+          <div class="card">
+            <div class="card-title">Search Player</div>
+            <div class="filter-bar">
+              <input class="select-field" id="statsSearchInput" placeholder="Type a player name (min 2 chars)…">
+              <button class="btn btn-generate" id="statsSearchBtn" style="width:auto;margin:0">Search</button>
+            </div>
+            <div id="statsSearchResults" class="data-list" style="margin-top:10px"></div>
+          </div>
+          <div class="card">
+            <div class="card-title">Compare Two Players</div>
+            <div class="filter-bar">
+              <input class="select-field" id="cmpP1" placeholder="Player 1">
+              <input class="select-field" id="cmpP2" placeholder="Player 2">
+              <button class="btn btn-generate" id="cmpBtn" style="width:auto;margin:0">Compare</button>
+            </div>
+            <div id="cmpResults" class="insight-list" style="margin-top:10px"></div>
+          </div>
+        </section>
+
+        <section class="card" id="statsPlayerPanel" style="display:none">
+          <div class="row-between">
+            <div class="card-title" id="statsPlayerTitle">Player</div>
+            <span class="powered-tag">AI Player Profile</span>
+          </div>
+
+          <!-- Captain% / VC% / Risk Meter strip -->
+          <div class="pp-meter-row" id="ppMeterRow"></div>
+          <div class="insight-list" id="statsAnalysisSignals" style="margin-top:12px"></div>
+
+          <div class="grid-3" style="margin-top:12px">
+            <div>
+              <div class="pf-role-label" style="color:var(--text3);text-align:left;margin-bottom:8px">CAREER</div>
+              <div id="statsCareer" class="insight-list"></div>
+            </div>
+            <div>
+              <div class="pf-role-label" style="color:var(--text3);text-align:left;margin-bottom:8px">RECENT FORM</div>
+              <div id="statsForm" class="form-list"></div>
+            </div>
+            <div>
+              <div class="pf-role-label" style="color:var(--text3);text-align:left;margin-bottom:8px">PHASE SPLIT &amp; MILESTONES</div>
+              <div id="statsPhase" class="insight-list"></div>
+            </div>
+          </div>
+
+          <div class="grid-3" style="margin-top:18px">
+            <div>
+              <div class="pf-role-label" style="color:var(--text3);text-align:left;margin-bottom:8px">IPL RECORD</div>
+              <div id="statsIplRecord" class="insight-list"></div>
+            </div>
+            <div>
+              <div class="pf-role-label" style="color:var(--text3);text-align:left;margin-bottom:8px">VENUE RECORD</div>
+              <div id="statsVenueRecord" class="data-list"></div>
+            </div>
+            <div>
+              <div class="pf-role-label" style="color:var(--text3);text-align:left;margin-bottom:8px">AGAINST TEAM</div>
+              <div id="statsVsTeam" class="data-list"></div>
+            </div>
+          </div>
+
+          <div style="margin-top:18px">
+            <div class="pf-role-label" style="color:var(--text3);text-align:left;margin-bottom:8px">AGAINST BOWLER</div>
+            <div id="statsVsBowler" class="data-list"></div>
+          </div>
+        </section>
+
+        <section class="grid-2" style="margin-top:16px">
+          <div class="card">
+            <div class="card-title">Player vs Team Record</div>
+            <div class="filter-bar">
+              <input class="select-field" id="playerVsTeamInput" placeholder="Player Name (e.g. V Kohli)">
+              <input class="select-field" id="playerVsTeamOpponent" placeholder="Opponent Team (e.g. Australia)">
+              <button class="btn btn-generate" id="playerVsTeamBtn" style="width:auto;margin:0">Get Record</button>
+            </div>
+            <div id="playerVsTeamResult" class="data-list" style="margin-top:10px"></div>
+          </div>
+          <div class="card">
+            <div class="card-title">Player Career Milestones</div>
+            <div class="filter-bar">
+              <input class="select-field" id="playerMilestonesInput" placeholder="Player Name (e.g. RG Sharma)">
+              <button class="btn btn-generate" id="playerMilestonesBtn" style="width:auto;margin:0">Get Milestones</button>
+            </div>
+            <div id="playerMilestonesResult" class="data-list" style="margin-top:10px"></div>
+          </div>
+        </section>
+      </div><!-- /page-stats -->
+
+      <!-- ================================================================
+           PAGE: MATCH ANALYSIS
+      ================================================================= -->
+      <div class="page-view" id="page-analysis">
+        <section class="card">
+          <div class="row-between">
+            <div class="card-title">Match Analysis</div>
+            <div class="tt-tabs-inline" id="analysisTabs">
+              <button class="tt-tab active" data-tab="powerplay">Powerplay</button>
+              <button class="tt-tab" data-tab="death">Death Overs</button>
+              <button class="tt-tab" data-tab="partnerships">Partnerships</button>
+              <button class="tt-tab" data-tab="toss">Toss</button>
+              <button class="tt-tab" data-tab="accuracy">Model Accuracy</button>
+              <button class="tt-tab" data-tab="dashboard">Pick Confidence</button>
+              <button class="tt-tab" data-tab="history">Prediction Log</button>
+            </div>
+          </div>
+          <div id="analysisContent" style="margin-top:14px"><div class="loading-row">Loading…</div></div>
+        </section>
+      </div><!-- /page-analysis -->
+
+      <!-- ================================================================
+           PAGE: VENUE ANALYSIS
+      ================================================================= -->
+      <div class="page-view" id="page-venue">
+        <section class="grid-2">
+          <div class="card">
+            <div class="row-between"><div class="card-title">All Venues</div><span class="powered-tag" id="venueListCount">—</span></div>
+            <div id="venueListBox" class="data-list"><div class="loading-row">Loading venues…</div></div>
+          </div>
+          <div class="card">
+            <div class="card-title" id="venueDetailTitle">Venue Report</div>
+            <div class="venue-stat-grid" id="venuePageStatGrid">
+              <div class="venue-stat"><span>Matches Analyzed</span><b id="vp_vMatches">—</b></div>
+              <div class="venue-stat"><span>Toss Win %</span><b id="vp_vTossWin">—</b></div>
+              <div class="venue-stat"><span>1st Innings Avg</span><b id="vp_vInn1">—</b></div>
+              <div class="venue-stat"><span>2nd Innings Avg</span><b id="vp_vInn2">—</b></div>
+              <div class="venue-stat"><span>Spin Wickets %</span><b id="vp_vSpin">—</b></div>
+              <div class="venue-stat"><span>Pace Wickets %</span><b id="vp_vPace">—</b></div>
+            </div>
+            <div class="venue-support-tag" id="vp_venueSupportTag">Select a venue to see its report.</div>
+            <div id="vp_pitchReport" class="insight-list" style="margin-top:12px"></div>
+            <div class="grid-2" id="vp_leaders" style="margin-top:16px"></div>
+          </div>
+        </section>
+      </div><!-- /page-venue -->
+
+      <!-- ================================================================
+           PAGE: RANKINGS
+      ================================================================= -->
+      <div class="page-view" id="page-rankings">
+        <section class="card">
+          <div class="row-between">
+            <div class="card-title">Top Performers</div>
+            <div class="filter-bar" style="margin:0">
+              <select class="select-field" id="rankMetric">
+                <option value="fantasy_points">Fantasy Points</option>
+                <option value="runs">Runs</option>
+                <option value="wickets">Wickets</option>
+                <option value="sixes">Sixes</option>
+                <option value="catches">Catches</option>
+              </select>
+              <select class="select-field" id="rankTopN">
+                <option value="10">Top 10</option>
+                <option value="20" selected>Top 20</option>
+                <option value="50">Top 50</option>
+              </select>
+              <button class="btn btn-generate" id="rankLoadBtn" style="width:auto;margin:0">Load Rankings</button>
+            </div>
+          </div>
+          <div id="rankingsList" class="data-list" style="margin-top:12px"><div class="loading-row">Choose a metric and load rankings…</div></div>
+        </section>
+
+        <section class="card">
+          <div class="row-between">
+            <div class="card-title">Season Leaderboard</div>
+            <div class="filter-bar" style="margin:0">
+              <input class="select-field" id="seasonInput" placeholder="e.g. IPL 2024">
+              <select class="select-field" id="seasonMetric">
+                <option value="fantasy_points">Fantasy Points</option>
+                <option value="runs">Runs</option>
+                <option value="wickets">Wickets</option>
+              </select>
+              <button class="btn btn-generate" id="seasonLoadBtn" style="width:auto;margin:0">Load</button>
+              <button class="btn btn-outline-purple" id="seasonSummaryBtn" style="width:auto;margin:0">📊 Season Summary</button>
+            </div>
+          </div>
+          <div id="seasonList" class="data-list" style="margin-top:12px"><div class="loading-row">Enter a season to load its leaderboard.</div></div>
+          <div id="seasonSummaryBox" style="margin-top:16px;display:none"></div>
+        </section>
+      </div><!-- /page-rankings -->
+
+      <!-- ================================================================
+           PAGE: HEAD-TO-HEAD
+      ================================================================= -->
+      <div class="page-view" id="page-h2h">
+        <section class="card">
+          <div class="card-title">Team vs Team</div>
+          <div class="filter-bar">
+            <div class="venue-combo-wrap team-combo-wrap" style="flex:1">
+              <input class="select-field" id="h2hTeam1" placeholder="Team 1 (type ya select karo)" autocomplete="off">
+              <div class="venue-suggest team-suggest" style="display:none"></div>
+            </div>
+            <div class="venue-combo-wrap team-combo-wrap" style="flex:1">
+              <input class="select-field" id="h2hTeam2" placeholder="Team 2 (type ya select karo)" autocomplete="off">
+              <div class="venue-suggest team-suggest" style="display:none"></div>
+            </div>
+            <div class="venue-combo-wrap" style="flex:1">
+              <input class="select-field" id="h2hVenue" placeholder="Venue (optional)" autocomplete="off">
+              <div class="venue-suggest" style="display:none"></div>
+            </div>
+            <select class="select-field" id="h2hLastN">
+              <option value="10">Last 10</option>
+              <option value="20" selected>Last 20</option>
+              <option value="50">Last 50</option>
+            </select>
+            <button class="btn btn-generate" id="h2hLoadBtn" style="width:auto;margin:0">Compare</button>
+          </div>
+          <div id="h2hSummary" class="pi-item-row" style="margin-top:12px"></div>
+          <div id="h2hMatches" class="data-list" style="margin-top:10px"><div class="loading-row">Choose two teams and compare.</div></div>
+        </section>
+
+        <section class="card">
+          <div class="card-title">Batsman vs Bowler</div>
+          <div class="filter-bar">
+            <input class="select-field" id="h2hBatsman" placeholder="Batsman name">
+            <input class="select-field" id="h2hBowler" placeholder="Bowler name">
+            <input class="select-field" id="h2hMinBalls" placeholder="Min balls" value="6" style="max-width:110px">
+            <button class="btn btn-generate" id="h2hPlayerLoadBtn" style="width:auto;margin:0">Get Matchup</button>
+          </div>
+          <div id="h2hPlayerResult" class="insight-list" style="margin-top:10px"><div class="loading-row">Enter a batsman and bowler to see their matchup record.</div></div>
+        </section>
+      </div><!-- /page-h2h -->
+
+      <!-- ================================================================
+           PAGE: AI INSIGHTS
+      ================================================================= -->
+      <div class="page-view" id="page-insights">
+        <section class="card">
+          <div class="row-between">
+            <div class="card-title">Match Context</div>
+            <span class="powered-tag">Used by tools below</span>
+          </div>
+          <div class="filter-bar">
+            <select class="select-field" id="insTeam1"></select>
+            <select class="select-field" id="insTeam2"></select>
+            <select class="select-field" id="insVenue"><option value="">Any Venue</option></select>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="row-between">
+            <div class="card-title">AI Fantasy Tools</div>
+            <div class="tt-tabs-inline" id="insightsTabs">
+              <button class="tt-tab active" data-tab="differential">Differentials</button>
+              <button class="tt-tab" data-tab="avoid">Avoid List</button>
+              <button class="tt-tab" data-tab="captain-ai">AI Captain</button>
+              <button class="tt-tab" data-tab="budget">Budget XI</button>
+              <button class="tt-tab" data-tab="playing-xi">Playing XI</button>
+              <button class="tt-tab" data-tab="alerts">Smart Alerts</button>
+              <button class="tt-tab" data-tab="live-assist">Live Assistant</button>
+              <button class="tt-tab" data-tab="weather">Venue Weather</button>
+              <button class="tt-tab" data-tab="pitch-ai">AI Pitch Report</button>
+            </div>
+          </div>
+          <div id="insightsContent" style="margin-top:14px"><div class="loading-row">Set match context above, then choose a tool.</div></div>
+        </section>
+
+        <section class="grid-2">
+          <div class="card">
+            <div class="card-title">Player "Why This Pick?"</div>
+            <div class="filter-bar">
+              <input class="select-field" id="insPlayerInput" placeholder="Player name">
+              <button class="btn btn-generate" id="insPlayerBtn" style="width:auto;margin:0">Explain</button>
+            </div>
+            <div id="insPlayerResult" class="insight-list" style="margin-top:10px"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">Fantasy Points Calculator</div>
+            <div class="fp-calc-grid">
+              <input class="select-field" id="fpRuns" placeholder="Runs" value="0">
+              <input class="select-field" id="fpBalls" placeholder="Balls faced" value="0">
+              <input class="select-field" id="fpFours" placeholder="Fours" value="0">
+              <input class="select-field" id="fpSixes" placeholder="Sixes" value="0">
+              <input class="select-field" id="fpWickets" placeholder="Wickets" value="0">
+              <input class="select-field" id="fpOvers" placeholder="Overs bowled" value="0">
+              <input class="select-field" id="fpRunsConceded" placeholder="Runs conceded" value="0">
+              <input class="select-field" id="fpMaidens" placeholder="Maidens" value="0">
+              <input class="select-field" id="fpCatches" placeholder="Catches" value="0">
+              <input class="select-field" id="fpStumpings" placeholder="Stumpings" value="0">
+              <input class="select-field" id="fpRunOuts" placeholder="Run outs" value="0">
+              <label class="fp-checkbox"><input type="checkbox" id="fpGotOut"> Got out</label>
+              <label class="fp-checkbox"><input type="checkbox" id="fpPlayingXi" checked> In playing XI</label>
+            </div>
+            <button class="btn btn-generate" id="fpCalcBtn" style="width:auto;margin-top:10px">Calculate Points</button>
+            <div id="fpResult" class="pi-item" style="margin-top:10px;display:none"></div>
+          </div>
+        </section>
+      </div><!-- /page-insights -->
+
+      <!-- ================================================================
+           PAGE: MY SAVED TEAMS
+      ================================================================= -->
+      <div class="page-view" id="page-myteams">
+        <section class="card" id="myTeamsLoginPrompt">
+          <div class="card-title">Login Required</div>
+          <div class="card-sub" style="margin-bottom:12px">My Teams device-independent hain — login karke apni saved AI teams yahan dekho.</div>
+          <button class="btn btn-generate" id="myTeamsLoginBtn" style="width:auto">Login / Register</button>
+        </section>
+
+        <div id="userSectionLoggedIn" style="display:none">
+          <section class="card" id="myTeamsBox">
+            <div class="row-between"><div class="card-title">My Saved Teams</div><span class="powered-tag" id="myTeamsCount">—</span></div>
+            <div id="myTeamsList" class="data-list" style="margin-top:12px"><div class="loading-row">Loading your teams…</div></div>
+          </section>
+        </div><!-- /userSectionLoggedIn -->
+      </div><!-- /page-myteams -->
+
+      <!-- ================================================================
+           PAGE: ADMIN-PUBLISHED MATCH TEAMS
+      ================================================================= -->
+      <div class="page-view" id="page-matchteams">
+        <section class="card" id="matchTeamsLoginPrompt" style="display:none">
+          <div class="card-title">Login Required</div>
+          <div class="card-sub" style="margin-bottom:12px">Admin match teams dekhne ke liye login karo.</div>
+          <button class="btn btn-generate" id="matchTeamsLoginBtn" style="width:auto">Login / Register</button>
+        </section>
+        <div id="matchTeamsLoggedIn" style="display:none">
+          <section class="card" id="adminTeamsNoSubBox" style="display:none">
+            <div class="card-title">Premium Feature</div>
+            <div class="card-sub" style="margin:6px 0 12px">
+              Admin ki banayi hui match teams sirf active Premium subscribers ke liye hain.
+            </div>
+            <button class="btn btn-generate" id="adminTeamsUpgradeBtn" style="width:auto">👑 Upgrade to Premium</button>
+          </section>
+          <section class="card" id="adminTeamsContent" style="display:none">
+            <div class="tt-tabs-inline" role="tablist" aria-label="Match team period">
+              <button class="tt-tab active" data-matchteamtab="upcoming" role="tab">Upcoming</button>
+              <button class="tt-tab" data-matchteamtab="past" role="tab">Past</button>
+            </div>
+            <div class="match-team-browse-filters" aria-label="Filter published match teams">
+              <input class="select-field" id="adminTeamMatchSearch" type="search" placeholder="Search match or team…" aria-label="Search match or team">
+              <select class="select-field" id="adminTeamPlatformFilter" aria-label="Filter by platform">
+                <option value="">All platforms</option>
+              </select>
+            </div>
+            <div id="adminTeamsUpcomingPanel" role="tabpanel">
+              <section class="card" id="adminTeamsUnlockedBox" style="display:none;margin:16px 0">
+                <div class="row-between"><div class="card-title">Unlocked — Ready to Use</div><span class="powered-tag" id="adminTeamsUnlockedCount">—</span></div>
+                <div id="adminTeamsUnlockedList" class="data-list" style="margin-top:12px"></div>
+              </section>
+              <section class="card" id="adminTeamsLockedBox" style="display:none;margin:16px 0">
+                <div class="row-between"><div class="card-title">Coming Soon</div><span class="powered-tag" id="adminTeamsLockedCount">—</span></div>
+                <div class="card-sub" style="margin:6px 0 12px">Teams unlock 30 minutes before the match.</div>
+                <div id="adminTeamsLockedList" class="data-list"></div>
+              </section>
+              <section class="card" id="adminTeamsUpcomingEmptyBox" style="display:none;margin:16px 0">
+                <div class="card-sub" id="adminTeamsUpcomingEmptyMessage">Abhi koi upcoming match team available nahi hai.</div>
+              </section>
+            </div>
+            <div id="adminTeamsPastPanel" role="tabpanel" style="display:none">
+              <section class="card" id="adminTeamsPastBox" style="display:none;margin:16px 0">
+                <div class="row-between"><div class="card-title">Past Match Teams — View Only</div><span class="powered-tag" id="adminTeamsPastCount">—</span></div>
+                <div id="adminTeamsPastList" class="data-list" style="margin-top:12px"></div>
+              </section>
+              <section class="card" id="adminTeamsPastEmptyBox" style="display:none;margin:16px 0">
+                <div class="card-sub" id="adminTeamsPastEmptyMessage">Pichhle 7 din mein koi completed match team nahi hai.</div>
+              </section>
+            </div>
+          </section>
+          <section class="card" id="adminTeamsErrorBox" style="display:none"></section>
+        </div>
+      </div><!-- /page-matchteams -->
+
+      <!-- ================================================================
+           PAGE: SUBSCRIPTION
+      ================================================================= -->
+      <div class="page-view" id="page-subscription">
+        <section class="card" id="subLoginPrompt">
+          <div class="card-title">Login Required</div>
+          <div class="card-sub" style="margin-bottom:12px">Subscription dekhne/activate karne ke liye login karo.</div>
+          <button class="btn btn-generate" id="subLoginBtn" style="width:auto">Login / Register</button>
+        </section>
+        <div id="subBox" style="display:none">
+          <section class="card">
+            <div class="card-title">Current Plan</div>
+            <div id="subCurrentStatus" class="insight-list" style="margin-top:12px"><div class="loading-row">Loading…</div></div>
+          </section>
+          <section class="card">
+            <div class="card-title">Available Plans</div>
+            <div class="rec-teams-grid" id="subPlansGrid"></div>
+          </section>
+        </div>
+      </div><!-- /page-subscription -->
+
+      <!-- ================================================================
+           PAGE: PAYMENT HISTORY
+      ================================================================= -->
+      <div class="page-view" id="page-payments">
+        <section class="card" id="paymentsLoginPrompt">
+          <div class="card-title">Login Required</div>
+          <div class="card-sub" style="margin-bottom:12px">Payment history dekhne ke liye login karo.</div>
+          <button class="btn btn-generate" id="paymentsLoginBtn" style="width:auto">Login / Register</button>
+        </section>
+        <section class="card" id="paymentsBox" style="display:none">
+          <div class="row-between"><div class="card-title">Payment History</div><span class="powered-tag">Razorpay</span></div>
+          <div id="paymentsList" class="data-list" style="margin-top:12px"><div class="loading-row">Loading…</div></div>
+        </section>
+      </div><!-- /page-payments -->
+
+      <!-- ================================================================
+           PAGE: ADMIN PANEL
+      ================================================================= -->
+      <!-- Admin Panel moved to a fully separate app: frontend/admin.html + admin.js. -->
+
+      <!-- ================================================================
+           PAGE: SETTINGS
+      ================================================================= -->
+      <div class="page-view" id="page-settings">
+        <!-- ===== Theme & Appearance Settings ===== -->
+        <section class="card" id="themeSettingsBox">
+          <div class="card-title">🎨 Theme &amp; Appearance</div>
+          <div class="card-sub" style="margin-bottom:14px">Apni preference ke mutabiq App ka aesthetic mode (Dark ya Light) select karo.</div>
+
+          <div class="theme-options-grid">
+            <div class="theme-option-card active" data-theme-val="dark" id="themeOptDark">
+              <div class="theme-preview dark-preview">
+                <div class="tp-header"></div>
+                <div class="tp-body">
+                  <div class="tp-card"></div>
+                  <div class="tp-card"></div>
+                </div>
+              </div>
+              <div class="theme-option-info">
+                <div class="theme-option-title">🌙 Dark Mode</div>
+                <div class="theme-option-sub">Midnight dark background &amp; sleek neon highlights</div>
+              </div>
+            </div>
+
+            <div class="theme-option-card" data-theme-val="light" id="themeOptLight">
+              <div class="theme-preview light-preview">
+                <div class="tp-header"></div>
+                <div class="tp-body">
+                  <div class="tp-card"></div>
+                  <div class="tp-card"></div>
+                </div>
+              </div>
+              <div class="theme-option-info">
+                <div class="theme-option-title">☀️ Light Mode</div>
+                <div class="theme-option-sub">Clean slate background &amp; high contrast crisp UI</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="card" id="settingsLoggedOut">
+          <div class="card-title">Account</div>
+          <div class="card-sub" style="margin-bottom:14px">Login karo ya naya account banao — auth backend real hai (JWT).</div>
+
+          <div class="auth-tabs">
+            <button class="tt-tab active" data-authtab="login">Login</button>
+            <button class="tt-tab" data-authtab="register">Register</button>
+            <button class="tt-tab" data-authtab="otp">Email OTP</button>
+          </div>
+
+          <div class="auth-panel" id="authPanelLogin">
+            <div class="field-group"><label>Username / Email / Phone</label><input class="select-field" id="loginIdentifier" placeholder="sachni"></div>
+            <div class="field-group">
+              <label>Password</label>
+              <div class="password-field-wrap">
+                <input class="select-field" id="loginPassword" type="password" placeholder="••••••••">
+                <button type="button" class="pw-toggle-btn" data-target="loginPassword">👁</button>
+              </div>
+            </div>
+            <div class="row-between" style="margin-bottom:14px">
+              <a class="view-all" id="forgotPasswordLink">Forgot password?</a>
+            </div>
+            <button class="btn btn-generate" id="loginBtn" style="width:auto">Login</button>
+            <label class="auth-entry-check google-terms-consent"><input class="google-terms-accepted" type="checkbox"> I agree to the <a href="terms.html" target="_blank" rel="noopener noreferrer">Terms</a> and <a href="privacy.html" target="_blank" rel="noopener noreferrer">Privacy Policy</a> for Google sign-in.</label>
+            <div class="auth-divider" id="googleAuthDivider" style="display:none;margin:16px 0;text-align:center;color:var(--text-dim,#888)">— or —</div>
+            <div id="googleSignInBtn" style="display:none"></div>
+          </div>
+
+          <form class="auth-panel" id="authPanelRegister" style="display:none">
+            <div class="field-group"><label for="regUsername">Username</label><input class="select-field" id="regUsername" placeholder="sachni" autocomplete="username" minlength="3" maxlength="32" pattern="[A-Za-z0-9_.-]+" title="3-32 letters, numbers, dots, underscores or dashes" required></div>
+            <div class="field-group"><label for="regEmail">Email</label><input class="select-field" id="regEmail" type="email" placeholder="you@example.com" autocomplete="email" required></div>
+            <div class="field-group"><label for="regPhone">Phone (optional)</label><input class="select-field" id="regPhone" type="tel" placeholder="+919999999999" autocomplete="tel"></div>
+            <div class="field-group"><label for="regFullName">Full Name</label><input class="select-field" id="regFullName" placeholder="Sachin Verma" autocomplete="name" required></div>
+            <div class="field-group">
+              <label for="regPassword">Password</label>
+              <div class="password-field-wrap">
+                <input class="select-field" id="regPassword" type="password" placeholder="min 8 chars, 1 letter + 1 number" autocomplete="new-password" minlength="8" pattern="(?=.*[A-Za-z])(?=.*[0-9]).{8,}" title="At least 8 characters, including one letter and one number" required>
+                <button type="button" class="pw-toggle-btn" data-target="regPassword">👁</button>
+              </div>
+              <div class="pw-strength-bar"><div class="pw-strength-fill" id="regPwStrengthFill"></div></div>
+              <div class="pw-strength-label" id="regPwStrengthLabel"></div>
+            </div>
+            <label class="auth-entry-check"><input id="regTermsAccepted" type="checkbox" required> I agree to the <a href="terms.html" target="_blank" rel="noopener noreferrer">Terms of Service</a> and <a href="privacy.html" target="_blank" rel="noopener noreferrer">Privacy Policy</a>.</label>
+            <button class="btn btn-generate" id="registerBtn" type="submit" style="width:auto">Create Account</button>
+          </form>
+
+          <div class="auth-panel" id="authPanelOtp" style="display:none">
+            <div class="field-group"><label>Email</label><input class="select-field" id="otpEmail" placeholder="you@example.com"></div>
+            <button class="btn btn-outline-purple" id="otpRequestBtn" style="width:auto">Send OTP</button>
+            <div class="field-group" style="margin-top:12px"><label>Enter OTP</label><input class="select-field" id="otpCode" placeholder="6-digit code"></div>
+            <button class="btn btn-generate" id="otpVerifyBtn" style="width:auto">Verify &amp; Login</button>
+          </div>
+
+          <div class="auth-panel" id="authPanel2FA" style="display:none">
+            <div class="card-sub" style="margin-bottom:12px">🔐 Apni authenticator app (Google Authenticator / Authy) se 6-digit code daalo.</div>
+            <div class="field-group"><label>Authentication Code</label><input class="select-field" id="twoFaCode" placeholder="123456" inputmode="numeric" maxlength="6"></div>
+            <button class="btn btn-generate" id="twoFaVerifyBtn" style="width:auto">Verify &amp; Login</button>
+            <div class="row-between" style="margin-top:14px">
+              <a class="view-all" id="backToLoginFrom2FA">← Back to Login</a>
+            </div>
+          </div>
+
+          <div class="auth-panel" id="authPanelForgot" style="display:none">
+            <div class="card-sub" style="margin-bottom:12px">Email daalo, hum reset OTP bhej denge.</div>
+            <div class="field-group"><label>Email</label><input class="select-field" id="forgotEmail" placeholder="you@example.com"></div>
+            <button class="btn btn-outline-purple" id="forgotSendOtpBtn" style="width:auto">Send Reset OTP</button>
+
+            <div id="forgotStep2" style="display:none;margin-top:14px">
+              <div class="field-group"><label>Enter OTP</label><input class="select-field" id="forgotOtpCode" placeholder="6-digit code"></div>
+              <div class="field-group">
+                <label>New Password</label>
+                <div class="password-field-wrap">
+                  <input class="select-field" id="forgotNewPassword" type="password" placeholder="min 8 chars, 1 letter + 1 number">
+                  <button type="button" class="pw-toggle-btn" data-target="forgotNewPassword">👁</button>
+                </div>
+              </div>
+              <button class="btn btn-generate" id="forgotResetBtn" style="width:auto">Reset Password &amp; Login</button>
+            </div>
+
+            <div class="row-between" style="margin-top:14px">
+              <a class="view-all" id="backToLoginLink">← Back to Login</a>
+            </div>
+          </div>
+
+          <div id="authError" class="inline-error" style="display:none"></div>
+        </section>
+
+        <section class="card" id="settingsLoggedIn" style="display:none">
+          <div class="row-between"><div class="card-title">My Profile</div><span class="powered-tag">JWT Session</span></div>
+          <div id="profileBox" class="insight-list" style="margin-top:12px"></div>
+          <button class="btn btn-outline-purple" id="settingsLogoutBtn" style="width:auto;margin-top:14px">Logout</button>
+        </section>
+
+        <section class="card" id="verifyEmailBox" style="display:none">
+          <div class="card-title">Email Verification</div>
+          <div id="verifyEmailStatus" class="card-sub" style="margin-bottom:14px"></div>
+          <button class="btn btn-outline-purple" id="verifyEmailSendBtn" style="width:auto">Send Verification OTP</button>
+          <div id="verifyEmailStep2" style="display:none;margin-top:14px">
+            <div class="field-group"><label>Enter OTP</label><input class="select-field" id="verifyEmailOtpCode" placeholder="6-digit code"></div>
+            <button class="btn btn-generate" id="verifyEmailConfirmBtn" style="width:auto">Verify Email</button>
+          </div>
+          <div id="verifyEmailMsg" class="inline-error" style="display:none"></div>
+        </section>
+
+        <section class="card" id="changePasswordBox" style="display:none">
+          <div class="card-title">Change Password</div>
+          <div class="card-sub" style="margin-bottom:14px">Apna account secure rakho — regularly password update karo.</div>
+          <div class="field-group"><label>Current Password</label>
+            <div class="password-field-wrap">
+              <input class="select-field" id="cpCurrentPassword" type="password" placeholder="••••••••">
+              <button type="button" class="pw-toggle-btn" data-target="cpCurrentPassword">👁</button>
+            </div>
+          </div>
+          <div class="field-group"><label>New Password</label>
+            <div class="password-field-wrap">
+              <input class="select-field" id="cpNewPassword" type="password" placeholder="min 8 chars, 1 letter + 1 number">
+              <button type="button" class="pw-toggle-btn" data-target="cpNewPassword">👁</button>
+            </div>
+            <div class="pw-strength-bar"><div class="pw-strength-fill" id="cpPwStrengthFill"></div></div>
+            <div class="pw-strength-label" id="cpPwStrengthLabel"></div>
+          </div>
+          <button class="btn btn-generate" id="changePasswordBtn" style="width:auto">Update Password</button>
+          <div id="changePasswordMsg" class="inline-error" style="display:none"></div>
+        </section>
+
+        <section class="card" id="securityBox" style="display:none">
+          <div class="card-title">🔐 Two-Factor Authentication</div>
+          <div class="card-sub" style="margin-bottom:14px">Instagram/Google-style extra security — login ke liye password ke saath authenticator app ka code bhi chahiye hoga.</div>
+
+          <div id="twoFaOffState">
+            <div id="twoFaStatusOff" class="card-sub" style="margin-bottom:10px">⚠️ 2FA abhi OFF hai.</div>
+            <button class="btn btn-outline-purple" id="start2faBtn" style="width:auto">Enable 2FA</button>
+          </div>
+
+          <div id="twoFaSetupState" style="display:none;margin-top:10px">
+            <div class="card-sub" style="margin-bottom:8px">1. Google Authenticator / Authy app mein yeh secret manually add karo (ya otpauth link use karo):</div>
+            <div class="select-field" id="twoFaSecretDisplay" style="word-break:break-all;user-select:all;margin-bottom:10px"></div>
+            <div class="field-group"><label>2. App se mila 6-digit code daalo aur confirm karo</label>
+              <input class="select-field" id="twoFaEnableCode" placeholder="123456" inputmode="numeric" maxlength="6">
+            </div>
+            <button class="btn btn-generate" id="confirm2faEnableBtn" style="width:auto">Confirm &amp; Enable</button>
+          </div>
+
+          <div id="twoFaOnState" style="display:none">
+            <div class="card-sub" style="margin-bottom:10px">✅ 2FA is ON — login har baar authenticator code maangega.</div>
+            <div class="field-group"><label>Current Password (2FA off karne ke liye)</label>
+              <div class="password-field-wrap">
+                <input class="select-field" id="disable2faPassword" type="password" placeholder="••••••••">
+                <button type="button" class="pw-toggle-btn" data-target="disable2faPassword">👁</button>
+              </div>
+            </div>
+            <button class="btn btn-outline-purple" id="disable2faBtn" style="width:auto">Disable 2FA</button>
+          </div>
+          <div id="twoFaMsg" class="inline-error" style="display:none;margin-top:10px"></div>
+        </section>
+
+        <section class="card" id="sessionsBox" style="display:none">
+          <div class="row-between"><div class="card-title">📱 Where You're Logged In</div>
+            <button class="btn btn-outline-purple" id="logoutAllBtn" style="width:auto">Log out of all devices</button>
+          </div>
+          <div class="card-sub" style="margin-bottom:14px">Yeh saare devices/sessions hain jahan tumhara account abhi login hai.</div>
+          <div id="sessionsList" class="insight-list"></div>
+          <div id="sessionsMsg" class="inline-error" style="display:none;margin-top:10px"></div>
+        </section>
+
+        <section class="card" id="privacyBox" style="display:none">
+          <div class="card-title">🔒 Privacy &amp; Data</div>
+          <div class="card-sub" style="margin:6px 0 14px">Apna data export, account deactivate, ya permanently delete karo.</div>
+
+          <div class="row-between" style="align-items:center;margin-bottom:14px">
+            <div>
+              <div style="font-weight:600">Download my data</div>
+              <div class="card-sub" style="margin-top:2px">Profile, subscription aur saved teams ka JSON snapshot.</div>
+            </div>
+            <button class="dr-btn" id="privacyExportBtn" style="width:auto">⬇ Export Data</button>
+          </div>
+
+          <div class="row-between" style="align-items:center">
+            <div>
+              <div style="font-weight:600">Deactivate account</div>
+              <div class="card-sub" style="margin-top:2px">Login block ho jaayega. Wapas activate karne ke liye <a data-support-email href="mailto:">support se contact karo</a>.</div>
+            </div>
+            <button class="dr-btn danger" id="privacyDeactivateBtn" style="width:auto">Deactivate Account</button>
+          </div>
+
+          <div class="row-between" style="align-items:center;margin-top:18px;padding-top:14px;border-top:1px solid var(--border)">
+            <div>
+              <div style="font-weight:600">Delete my account</div>
+              <div class="card-sub" style="margin-top:2px">Personal details, sessions, saved teams, and 2FA are deleted. Payment records are retained with an anonymized account ID; the subscription is cancelled.</div>
+            </div>
+            <button class="dr-btn danger" id="privacyDeleteAccountBtn" style="width:auto">Delete my account</button>
+          </div>
+
+          <div id="privacyMsg" class="inline-error" style="display:none;margin-top:12px"></div>
+        </section>
+      </div><!-- /page-settings -->
+
+    </div>
+  </div>
+</div>
+
+
+
+<!-- ============ LOGIN MODAL (quick access from any page) ============ -->
+<div class="modal-overlay" id="loginModalOverlay">
+  <div class="modal-box">
+    <div class="row-between"><div class="card-title">Login to Cricket AI</div><span class="icon-btn" id="loginModalClose" style="cursor:pointer">✕</span></div>
+    <div id="modalLoginStep">
+      <div class="auth-tabs" style="margin-top:14px">
+        <button class="tt-tab active" id="modalSignInBtn" type="button">Sign in</button>
+        <button class="tt-tab" id="modalSignUpBtn" type="button">Sign up</button>
+      </div>
+      <div class="field-group" style="margin-top:12px"><label>Username / Email / Phone</label><input class="select-field" id="modalIdentifier"></div>
+      <div class="field-group">
+        <label>Password</label>
+        <div class="password-field-wrap">
+          <input class="select-field" id="modalPassword" type="password">
+          <button type="button" class="pw-toggle-btn" data-target="modalPassword">👁</button>
+        </div>
+      </div>
+      <div class="row-between" style="margin-bottom:4px">
+        <a class="view-all" id="modalForgotLink">Forgot password?</a>
+      </div>
+      <button class="btn btn-generate" id="modalLoginBtn" style="width:auto">Login</button>
+      <label class="auth-entry-check google-terms-consent"><input class="google-terms-accepted" type="checkbox"> I agree to the <a href="terms.html" target="_blank" rel="noopener noreferrer">Terms</a> and <a href="privacy.html" target="_blank" rel="noopener noreferrer">Privacy Policy</a> for Google sign-in.</label>
+      <div class="row-between" style="margin-top:10px">
+        <a class="view-all" id="modalOtpLink">Sign in with email OTP</a>
+      </div>
+      <div id="modalAuthError" class="inline-error" style="display:none"></div>
+      <div class="auth-divider" id="modalGoogleDivider" style="display:none;margin:14px 0;text-align:center;color:var(--text-dim,#888)">— or —</div>
+      <div id="modalGoogleSignInBtn" style="display:none"></div>
+      <div class="card-sub" style="margin-top:10px">New to Cricket AI? Select Sign up above to create your account.</div>
+    </div>
+    <div id="modalOtpStep" style="display:none;margin-top:12px">
+      <div class="card-sub" style="margin-bottom:12px">Enter your email and we’ll send you a one-time sign-in code.</div>
+      <div class="field-group"><label>Email</label><input class="select-field" id="modalOtpEmail" type="email" autocomplete="email" placeholder="you@example.com"></div>
+      <button class="btn btn-outline-purple" id="modalOtpRequestBtn" type="button" style="width:auto">Send OTP</button>
+      <div class="field-group" id="modalOtpCodeGroup" style="display:none;margin-top:12px"><label>6-digit code</label><input class="select-field" id="modalOtpCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="123456"></div>
+      <button class="btn btn-generate" id="modalOtpVerifyBtn" type="button" style="display:none;width:auto">Verify &amp; Login</button>
+      <div id="modalOtpError" class="inline-error" style="display:none;margin-top:8px"></div>
+      <div class="row-between" style="margin-top:14px"><a class="view-all" id="modalBackToLoginFromOtp">← Back to password login</a></div>
+    </div>
+    <div id="modalTwoFaStep" style="display:none;margin-top:12px">
+      <div class="card-sub" style="margin-bottom:12px">🔐 Authenticator app se 6-digit code daalo.</div>
+      <div class="field-group"><label>Authentication Code</label><input class="select-field" id="modalTwoFaCode" placeholder="123456" inputmode="numeric" maxlength="6"></div>
+      <button class="btn btn-generate" id="modalTwoFaVerifyBtn" style="width:auto">Verify &amp; Login</button>
+      <div id="modalTwoFaError" class="inline-error" style="display:none;margin-top:8px"></div>
+      <div class="row-between" style="margin-top:14px">
+        <a class="view-all" id="modalBackToLoginFrom2FA">← Back to Login</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ AI EXPLAINABILITY MODAL ============ -->
+<div class="modal-overlay" id="explainModalOverlay">
+  <div class="modal-box explain-box">
+    <div class="row-between">
+      <div class="explain-head">
+        <div class="explain-avatar" id="explainAvatar"></div>
+        <div>
+          <div class="explain-name" id="explainName">—</div>
+          <div class="explain-sub" id="explainSub">—</div>
+        </div>
+      </div>
+      <span class="icon-btn" id="explainModalClose" style="cursor:pointer">✕</span>
+    </div>
+    <div class="explain-stats">
+      <div class="explain-stat">
+        <div class="explain-stat-label">Predicted Points</div>
+        <div class="explain-stat-value pts" id="explainPts">—</div>
+      </div>
+      <div class="explain-stat">
+        <div class="explain-stat-label">Confidence</div>
+        <div class="explain-stat-value conf" id="explainConf">—</div>
+      </div>
+    </div>
+    <div class="player-analysis-grid" id="explainPerformance"></div>
+    <div class="explain-reasons-title">Why this prediction</div>
+    <div id="explainReasons"></div>
+    <span class="explain-risk-tag" id="explainRiskTag"></span>
+  </div>
+</div>
+
+<!-- ============ PLAYER INTELLIGENCE CARD MODAL ============ -->
+<div class="modal-overlay" id="playerIntelModalOverlay">
+  <div class="modal-box player-intel-modal-box">
+    <div class="row-between">
+      <div class="intel-modal-head">
+        <div class="player-intel-avatar" id="intelCardAvatar">?</div>
+        <div>
+          <div class="player-intel-name" id="intelCardName">—</div>
+          <div class="player-intel-meta"><span id="intelCardRole" class="player-role-chip">—</span> <span id="intelCardTeam">—</span> vs <span id="intelCardOpp">—</span></div>
+        </div>
+      </div>
+      <span class="icon-btn" id="playerIntelModalClose" style="cursor:pointer">✕</span>
+    </div>
+
+    <!-- Rating & Risk Header -->
+    <div class="intel-rating-header">
+      <div class="intel-rating-ring">
+        <div class="intel-rating-val" id="intelCardRating">—/100</div>
+        <div class="intel-rating-label">Fantasy Rating</div>
+      </div>
+      <div class="intel-risk-box">
+        <div class="intel-risk-title">Risk Profile</div>
+        <span class="intel-risk-pill risk-low" id="intelCardRisk">—</span>
+      </div>
+    </div>
+
+    <!-- 6 Factor Scores Grid -->
+    <div class="intel-factor-grid">
+      <div class="intel-factor-item">
+        <div class="intel-factor-top"><span>Recent Form</span><b id="scoreFormVal">—</b></div>
+        <div class="intel-factor-bar"><span id="scoreFormBar" style="width:0%"></span></div>
+      </div>
+      <div class="intel-factor-item">
+        <div class="intel-factor-top"><span>Venue</span><b id="scoreVenueVal">—</b></div>
+        <div class="intel-factor-bar"><span id="scoreVenueBar" style="width:0%"></span></div>
+      </div>
+      <div class="intel-factor-item">
+        <div class="intel-factor-top"><span>Opposition</span><b id="scoreOppVal">—</b></div>
+        <div class="intel-factor-bar"><span id="scoreOppBar" style="width:0%"></span></div>
+      </div>
+      <div class="intel-factor-item">
+        <div class="intel-factor-top"><span>Matchup</span><b id="scoreMatchupVal">—</b></div>
+        <div class="intel-factor-bar"><span id="scoreMatchupBar" style="width:0%"></span></div>
+      </div>
+      <div class="intel-factor-item">
+        <div class="intel-factor-top"><span>Opportunity</span><b id="scoreOpptyVal">—</b></div>
+        <div class="intel-factor-bar"><span id="scoreOpptyBar" style="width:0%"></span></div>
+      </div>
+      <div class="intel-factor-item">
+        <div class="intel-factor-top"><span>Consistency</span><b id="scoreConsistencyVal">—</b></div>
+        <div class="intel-factor-bar"><span id="scoreConsistencyBar" style="width:0%"></span></div>
+      </div>
+    </div>
+
+    <!-- "Why selected?" Box -->
+    <div class="intel-why-box">
+      <div class="intel-why-title"><i>💡</i> Why selected?</div>
+      <div class="intel-why-text" id="intelCardWhy">—</div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ BACKTESTING & MODEL ACCURACY MODAL ============ -->
+<div class="modal-overlay" id="backtestModalOverlay">
+  <div class="modal-box backtest-modal-box">
+    <div class="row-between">
+      <div>
+        <div class="card-title">Backtesting &amp; Model Accuracy Report <span class="powered-tag">Zero-Leakage</span></div>
+        <div class="card-sub" style="margin-top:2px">Prediction → Actual Match → Actual Fantasy Points → Prediction vs Reality → Accuracy</div>
+      </div>
+      <span class="icon-btn" id="backtestModalClose" style="cursor:pointer">✕</span>
+    </div>
+
+    <!-- Backtest Flow Diagram -->
+    <div class="backtest-flow-container">
+      <div class="bf-step"><span>🔮</span><b>Prediction</b><small>Pre-match AI score</small></div>
+      <div class="bf-arrow">→</div>
+      <div class="bf-step"><span>🏏</span><b>Actual Match</b><small>Historical match</small></div>
+      <div class="bf-arrow">→</div>
+      <div class="bf-step"><span>📊</span><b>Actual Points</b><small>Real stats &amp; FP</small></div>
+      <div class="bf-arrow">→</div>
+      <div class="bf-step"><span>⚖️</span><b>Vs Reality</b><small>RMSE &amp; Top-11 fit</small></div>
+      <div class="bf-arrow">→</div>
+      <div class="bf-step bf-step-highlight"><span>🏆</span><b>Accuracy</b><b id="btModalAccuracyVal">—%</b></div>
+    </div>
+
+    <!-- Stats Grid -->
+    <div class="backtest-stat-grid">
+      <div class="bt-stat-cell">
+        <div class="bt-stat-label">Model Accuracy</div>
+        <div class="bt-stat-val bt-green" id="btOverallAcc">—%</div>
+        <div class="bt-stat-sub">Backtested overall accuracy</div>
+      </div>
+      <div class="bt-stat-cell">
+        <div class="bt-stat-label">Top-11 Overlap</div>
+        <div class="bt-stat-val bt-blue" id="btTop11Overlap">—%</div>
+        <div class="bt-stat-sub">Actual vs predicted XI overlap</div>
+      </div>
+      <div class="bt-stat-cell">
+        <div class="bt-stat-label">Captain Accuracy</div>
+        <div class="bt-stat-val bt-gold" id="btCaptainAcc">—%</div>
+        <div class="bt-stat-sub">Top scorer predicted correctly</div>
+      </div>
+      <div class="bt-stat-cell">
+        <div class="bt-stat-label">Prediction RMSE</div>
+        <div class="bt-stat-val" id="btRMSE">—</div>
+        <div class="bt-stat-sub">Fantasy pts prediction error</div>
+      </div>
+    </div>
+
+    <!-- Match-by-Match Evaluation Table -->
+    <div class="card-title" style="font-size:13px;margin:16px 0 8px">📋 Historical Match-by-Match Backtest Log</div>
+    <div class="backtest-table-wrap" id="backtestTableBox">
+      <div class="loading-row">Running backtest over historical matches…</div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ AI CHAT ASSISTANT (floating) ============ -->
+<button class="chat-fab" id="chatFabBtn" title="AI Chat Assistant" aria-controls="chatPanel" aria-expanded="false">💬</button>
+<div class="chat-panel" id="chatPanel" style="display:none" aria-hidden="true">
+  <div class="chat-panel-head">
+    <div><b>Cricket AI Assistant</b><div class="chat-panel-sub">Hinglish mein kuch bhi pucho — captain, team, venue…</div></div>
+    <button class="chat-close-btn" id="chatCloseBtn">✕</button>
+  </div>
+  <div class="chat-tools-row">
+    <label for="chatLanguageSelect">Reply language</label>
+    <select id="chatLanguageSelect" class="select-field" aria-label="Assistant reply language">
+      <option value="hinglish">Hinglish</option>
+      <option value="en">English</option>
+    </select>
+    <button class="chat-clear-btn" id="chatClearBtn" type="button" title="Clear this conversation">Clear chat</button>
+  </div>
+  <div class="chat-messages" id="chatMessages" role="log" aria-live="polite" aria-relevant="additions text">
+    <div class="chat-msg chat-msg-bot">Namaste! 👋 Main tumhari fantasy team banane mein madad kar sakta hoon. Kuch bhi pucho — jaise "MI vs CSK captain kaun banau?"</div>
+  </div>
+  <div class="chat-input-row">
+    <input class="select-field" id="chatInput" placeholder="Apna sawaal type karo…">
+    <button class="btn btn-generate" id="chatSendBtn" style="width:auto;margin:0">➤</button>
+  </div>
+</div>
+
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+<script src="script.js?v=auth-runtime-fix-3"></script>
+</body>
+</html>

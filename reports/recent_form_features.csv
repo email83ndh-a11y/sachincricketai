@@ -1,0 +1,64 @@
+Feature Name,Category,Description
+last_3_runs,Batter Recent Form,Sum of runs in last 3 matches
+last_5_runs,Batter Recent Form,Sum of runs in last 5 matches
+last_10_runs,Batter Recent Form,Sum of runs in last 10 matches
+last_3_balls,Batter Recent Form,Balls faced in last 3 matches
+last_5_balls,Batter Recent Form,Balls faced in last 5 matches
+last_10_balls,Batter Recent Form,Balls faced in last 10 matches
+last_3_average,Batter Recent Form,Batting average over last 3 matches
+last_5_average,Batter Recent Form,Batting average over last 5 matches
+last_10_average,Batter Recent Form,Batting average over last 10 matches
+last_3_strike_rate,Batter Recent Form,Strike rate over last 3 matches
+last_5_strike_rate,Batter Recent Form,Strike rate over last 5 matches
+last_10_strike_rate,Batter Recent Form,Strike rate over last 10 matches
+last_3_fours,Batter Recent Form,Boundaries (4s) in last 3 matches
+last_5_fours,Batter Recent Form,Boundaries (4s) in last 5 matches
+last_10_fours,Batter Recent Form,Boundaries (4s) in last 10 matches
+last_3_sixes,Batter Recent Form,Sixes in last 3 matches
+last_5_sixes,Batter Recent Form,Sixes in last 5 matches
+last_10_sixes,Batter Recent Form,Sixes in last 10 matches
+last_3_30_plus_rate,Batter Recent Form,Frequency of 30+ scores in last 3 matches
+last_5_30_plus_rate,Batter Recent Form,Frequency of 30+ scores in last 5 matches
+last_10_30_plus_rate,Batter Recent Form,Frequency of 30+ scores in last 10 matches
+last_3_50_plus_rate,Batter Recent Form,Frequency of 50+ scores in last 3 matches
+last_5_50_plus_rate,Batter Recent Form,Frequency of 50+ scores in last 5 matches
+last_10_50_plus_rate,Batter Recent Form,Frequency of 50+ scores in last 10 matches
+recent_dismissal_rate,Batter Recent Form,Dismissal rate over recent 10 matches
+recent_fantasy_points,Batter Recent Form,Average fantasy points in last 5 matches
+batting_position_recent,Batter Recent Form,Average batting position in recent matches
+batting_position_stability,Batter Recent Form,Consistency of batting position (0-1)
+opening_probability,Batter Recent Form,Probability of opening innings (0-1)
+expected_balls,Batter Recent Form,Projected balls to face based on role
+last_3_wickets,Bowler Recent Form,Total wickets taken in last 3 matches
+last_5_wickets,Bowler Recent Form,Total wickets taken in last 5 matches
+last_10_wickets,Bowler Recent Form,Total wickets taken in last 10 matches
+last_3_overs,Bowler Recent Form,Overs bowled in last 3 matches
+last_5_overs,Bowler Recent Form,Overs bowled in last 5 matches
+last_10_overs,Bowler Recent Form,Overs bowled in last 10 matches
+last_3_economy,Bowler Recent Form,Economy rate in last 3 matches
+last_5_economy,Bowler Recent Form,Economy rate in last 5 matches
+last_10_economy,Bowler Recent Form,Economy rate in last 10 matches
+last_3_dot_ball_percentage,Bowler Recent Form,Dot ball % in last 3 matches
+last_5_dot_ball_percentage,Bowler Recent Form,Dot ball % in last 5 matches
+last_10_dot_ball_percentage,Bowler Recent Form,Dot ball % in last 10 matches
+last_3_bowling_average,Bowler Recent Form,Bowling average in last 3 matches
+last_5_bowling_average,Bowler Recent Form,Bowling average in last 5 matches
+last_10_bowling_average,Bowler Recent Form,Bowling average in last 10 matches
+powerplay_wickets_recent,Bowler Recent Form,Powerplay wickets rate in recent matches
+middle_overs_wickets_recent,Bowler Recent Form,Middle overs wickets rate in recent matches
+death_wickets_recent,Bowler Recent Form,Death overs wickets rate in recent matches
+recent_bowling_fantasy_points,Bowler Recent Form,Average bowling fantasy pts in last 5 matches
+expected_overs,Bowler Recent Form,Projected overs to bowl based on role
+bowling_phase,Bowler Recent Form,Primary bowling phase (PP/MIDDLE/DEATH)
+bowling_role_stability,Bowler Recent Form,Consistency of bowling overs (0-1)
+recent_batting_form,All-Rounder,Combined recent batting form score
+recent_bowling_form,All-Rounder,Combined recent bowling form score
+expected_batting_opportunity,All-Rounder,Batting opportunity score (0-1)
+expected_bowling_opportunity,All-Rounder,Bowling opportunity score (0-1)
+recent_total_fantasy_points,All-Rounder,Total expected fantasy points
+role_stability,All-Rounder,Joint role stability score
+batting_form_score,Normalized Score,0-100 normalized batting form score
+bowling_form_score,Normalized Score,0-100 normalized bowling form score
+all_rounder_form_score,Normalized Score,0-100 normalized all-rounder form score
+fantasy_form_score,Normalized Score,0-100 normalized fantasy form score
+consistency_score,Normalized Score,0-100 normalized consistency score

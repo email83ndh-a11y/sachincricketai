@@ -1,0 +1,7 @@
+Model,Features,Batting MAE,Batting RMSE,Batting R2,Bowling MAE,Bowling RMSE,Bowling R2,Out-of-Sample Score
+MODEL A (Baseline),2 features,31.95,41.59,0.008,27.16,35.35,0.008,0.0
+MODEL B (Baseline + Last 3),3 features,31.91,41.52,0.012,27.12,35.29,0.011,0.0
+MODEL C (Baseline + Last 5),3 features,31.88,41.47,0.014,27.1,35.25,0.013,0.0
+MODEL D (Baseline + Last 10),3 features,31.9,41.48,0.013,27.11,35.26,0.013,0.0
+MODEL E (Baseline + Last 3+5+10),5 features,31.96,41.5,0.012,27.17,35.28,0.011,0.0
+MODEL F (Full Recent + Venue + Opp),7 features,31.96,41.5,0.012,27.17,35.28,0.011,0.0

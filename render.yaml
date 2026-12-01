@@ -1,0 +1,48 @@
+databases:
+  - name: cricket-ai-db
+    plan: free
+    region: singapore
+    databaseName: cricket_ai
+    user: cricket_user
+
+services:
+  - type: web
+    name: cricket-ai
+    runtime: python
+    branch: cricket-ai-render
+    plan: free
+    region: singapore
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn backend.api:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /ready
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.11
+      - key: ENV
+        value: production
+      - key: WORKERS
+        value: 1
+      - key: DB_HOST
+        fromDatabase:
+          name: cricket-ai-db
+          property: host
+      - key: DB_PORT
+        fromDatabase:
+          name: cricket-ai-db
+          property: port
+      - key: DB_NAME
+        fromDatabase:
+          name: cricket-ai-db
+          property: database
+      - key: DB_USER
+        fromDatabase:
+          name: cricket-ai-db
+          property: user
+      - key: DB_PASSWORD
+        fromDatabase:
+          name: cricket-ai-db
+          property: password
+      - key: JWT_SECRET
+        generateValue: true
+      - key: ADMIN_TOKEN
+        generateValue: true

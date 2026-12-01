@@ -1,0 +1,28 @@
+@echo off
+title Cricket AI - Backend Server
+
+echo ============================================
+echo   Cricket AI Backend Server
+echo ============================================
+echo.
+
+REM Check if venv exists
+if exist "venv\Scripts\activate.bat" (
+    echo [+] Virtual environment found
+    call venv\Scripts\activate.bat
+) else (
+    echo [!] No venv found. Creating...
+    python -m venv venv
+    call venv\Scripts\activate.bat
+    pip install -r requirements.txt
+)
+
+echo.
+echo [+] Starting backend on http://localhost:8000
+echo [+] API Docs: http://localhost:8000/docs
+echo.
+
+set PYTHONPATH=.
+uvicorn backend.api:app --host 0.0.0.0 --port 8000 --reload
+
+pause

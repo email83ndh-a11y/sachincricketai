@@ -1,0 +1,555 @@
+{
+  "info": {
+    "cricinfo_match_id": 1549586,
+    "match_type": "T20I",
+    "match_type_number": 4116,
+    "gender": "male",
+    "team_type": "international",
+    "season": "2026",
+    "dates": [
+      "2026-09-13"
+    ],
+    "event": {
+      "name": "Afghanistan tour of India, 2026",
+      "match_number": 1,
+      "series_result_after_match": "India led 1-0"
+    },
+    "venue": "Arun Jaitley Stadium, Delhi",
+    "city": "Delhi",
+    "country": "India",
+    "day_night": "night",
+    "start_time_local": "19:30 IST",
+    "overs": 20,
+    "balls_per_over": 6,
+    "teams": [
+      "Afghanistan",
+      "India"
+    ],
+    "designated_home_team": "Afghanistan",
+    "captains": {
+      "Afghanistan": "Ibrahim Zadran",
+      "India": "Shreyas Iyer"
+    },
+    "toss": {
+      "winner": "India",
+      "decision": "field"
+    },
+    "outcome": {
+      "winner": "India",
+      "by": {
+        "wickets": 7
+      },
+      "balls_remaining": 38,
+      "result_text": "India won by 7 wickets (with 38 balls remaining)"
+    },
+    "player_of_match": [
+      "Abhishek Sharma"
+    ],
+    "officials": {
+      "umpires": [
+        "Ahmad Shah Pakteen",
+        "Farooq Khan"
+      ],
+      "tv_umpires": [
+        "Izatullah Safi"
+      ],
+      "reserve_umpires": [
+        "Ahmed Shah Durrani"
+      ],
+      "match_referees": [
+        "Dean Cosker"
+      ]
+    },
+    "players": {
+      "Afghanistan": [
+        "Rahmanullah Gurbaz",
+        "Ibrahim Zadran",
+        "Sediqullah Atal",
+        "Gulbadin Naib",
+        "Darwish Rasooli",
+        "Azmatullah Omarzai",
+        "Mohammad Nabi",
+        "Rashid Khan",
+        "Noor Ahmad",
+        "Mujeeb Ur Rahman",
+        "Fazalhaq Farooqi"
+      ],
+      "India": [
+        "Sanju Samson",
+        "Abhishek Sharma",
+        "Ishan Kishan",
+        "Shreyas Iyer",
+        "Tilak Varma",
+        "Nitish Kumar Reddy",
+        "Shivam Dube",
+        "Axar Patel",
+        "Arshdeep Singh",
+        "Jasprit Bumrah",
+        "Varun Chakravarthy"
+      ]
+    },
+    "sources": [
+      "https://www.crictracker.com/live-scores/afg-vs-ind-1st-match-t20i-afghanistan-vs-india-in-india-13-sep-2026/full-scorecard/",
+      "https://www.cricinfo.com/series/afghanistan-in-india-2026-1549583/india-vs-afghanistan-1st-t20i-1549586/full-scorecard"
+    ]
+  },
+  "innings": [
+    {
+      "innings": 1,
+      "team": "Afghanistan",
+      "total": {
+        "runs": 156,
+        "wickets": 8,
+        "overs": "20.0"
+      },
+      "target": null,
+      "batting": [
+        {
+          "name": "Rahmanullah Gurbaz",
+          "runs": 0,
+          "balls": 2,
+          "fours": 0,
+          "sixes": 0,
+          "strike_rate": 0.0,
+          "dismissal": {
+            "kind": "caught",
+            "bowler": "Jasprit Bumrah",
+            "fielders": [
+              "Abhishek Sharma"
+            ]
+          }
+        },
+        {
+          "name": "Ibrahim Zadran",
+          "runs": 11,
+          "balls": 10,
+          "fours": 2,
+          "sixes": 0,
+          "strike_rate": 110.0,
+          "dismissal": {
+            "kind": "run out",
+            "fielders": [
+              "Axar Patel",
+              "Ishan Kishan"
+            ]
+          }
+        },
+        {
+          "name": "Sediqullah Atal",
+          "runs": 13,
+          "balls": 13,
+          "fours": 1,
+          "sixes": 1,
+          "strike_rate": 100.0,
+          "dismissal": {
+            "kind": "caught",
+            "bowler": "Arshdeep Singh",
+            "fielders": [
+              "Jasprit Bumrah"
+            ]
+          }
+        },
+        {
+          "name": "Gulbadin Naib",
+          "runs": 2,
+          "balls": 6,
+          "fours": 0,
+          "sixes": 0,
+          "strike_rate": 33.33,
+          "dismissal": {
+            "kind": "caught",
+            "bowler": "Axar Patel",
+            "fielders": [
+              "Nitish Kumar Reddy"
+            ]
+          }
+        },
+        {
+          "name": "Darwish Rasooli",
+          "runs": 2,
+          "balls": 6,
+          "fours": 0,
+          "sixes": 0,
+          "strike_rate": 33.33,
+          "dismissal": {
+            "kind": "bowled",
+            "bowler": "Varun Chakravarthy"
+          }
+        },
+        {
+          "name": "Azmatullah Omarzai",
+          "runs": 64,
+          "balls": 44,
+          "fours": 4,
+          "sixes": 4,
+          "strike_rate": 145.45,
+          "dismissal": {
+            "kind": "not out"
+          }
+        },
+        {
+          "name": "Mohammad Nabi",
+          "runs": 33,
+          "balls": 27,
+          "fours": 2,
+          "sixes": 2,
+          "strike_rate": 122.22,
+          "dismissal": {
+            "kind": "bowled",
+            "bowler": "Arshdeep Singh"
+          }
+        },
+        {
+          "name": "Rashid Khan",
+          "runs": 1,
+          "balls": 10,
+          "fours": 0,
+          "sixes": 0,
+          "strike_rate": 10.0,
+          "dismissal": {
+            "kind": "caught",
+            "bowler": "Arshdeep Singh",
+            "fielders": [
+              "Axar Patel"
+            ]
+          }
+        },
+        {
+          "name": "Noor Ahmad",
+          "runs": 0,
+          "balls": 1,
+          "fours": 0,
+          "sixes": 0,
+          "strike_rate": 0.0,
+          "dismissal": {
+            "kind": "run out",
+            "fielders": [
+              "Shreyas Iyer"
+            ]
+          }
+        },
+        {
+          "name": "Mujeeb Ur Rahman",
+          "runs": 9,
+          "balls": 3,
+          "fours": 2,
+          "sixes": 0,
+          "strike_rate": 300.0,
+          "dismissal": {
+            "kind": "not out"
+          }
+        }
+      ],
+      "did_not_bat": [
+        "Fazalhaq Farooqi"
+      ],
+      "extras": {
+        "total": 21,
+        "byes": 1,
+        "leg_byes": 8,
+        "wides": 10,
+        "no_balls": 2,
+        "penalty": 0
+      },
+      "bowling": [
+        {
+          "name": "Jasprit Bumrah",
+          "overs": "4",
+          "maidens": 0,
+          "runs": 26,
+          "wickets": 1,
+          "wides": 3,
+          "no_balls": 0,
+          "economy": 6.5
+        },
+        {
+          "name": "Arshdeep Singh",
+          "overs": "4",
+          "maidens": 0,
+          "runs": 19,
+          "wickets": 3,
+          "wides": 2,
+          "no_balls": 0,
+          "economy": 4.75
+        },
+        {
+          "name": "Axar Patel",
+          "overs": "4",
+          "maidens": 0,
+          "runs": 27,
+          "wickets": 1,
+          "wides": 0,
+          "no_balls": 0,
+          "economy": 6.75
+        },
+        {
+          "name": "Varun Chakravarthy",
+          "overs": "4",
+          "maidens": 0,
+          "runs": 16,
+          "wickets": 1,
+          "wides": 0,
+          "no_balls": 2,
+          "economy": 4.0
+        },
+        {
+          "name": "Nitish Kumar Reddy",
+          "overs": "2",
+          "maidens": 0,
+          "runs": 30,
+          "wickets": 0,
+          "wides": 1,
+          "no_balls": 0,
+          "economy": 15.0
+        },
+        {
+          "name": "Abhishek Sharma",
+          "overs": "1",
+          "maidens": 0,
+          "runs": 8,
+          "wickets": 0,
+          "wides": 0,
+          "no_balls": 0,
+          "economy": 8.0
+        },
+        {
+          "name": "Shivam Dube",
+          "overs": "1",
+          "maidens": 0,
+          "runs": 21,
+          "wickets": 0,
+          "wides": 0,
+          "no_balls": 0,
+          "economy": 21.0
+        }
+      ],
+      "fall_of_wickets": [
+        {
+          "wicket": 1,
+          "score": 5,
+          "batter": "Rahmanullah Gurbaz",
+          "over": "0.2"
+        },
+        {
+          "wicket": 2,
+          "score": 38,
+          "batter": "Ibrahim Zadran",
+          "over": "3.6"
+        },
+        {
+          "wicket": 3,
+          "score": 39,
+          "batter": "Sediqullah Atal",
+          "over": "4.5"
+        },
+        {
+          "wicket": 4,
+          "score": 41,
+          "batter": "Gulbadin Naib",
+          "over": "5.4"
+        },
+        {
+          "wicket": 5,
+          "score": 43,
+          "batter": "Darwish Rasooli",
+          "over": "6.6"
+        },
+        {
+          "wicket": 6,
+          "score": 126,
+          "batter": "Mohammad Nabi",
+          "over": "16.2"
+        },
+        {
+          "wicket": 7,
+          "score": 131,
+          "batter": "Rashid Khan",
+          "over": "18.2"
+        },
+        {
+          "wicket": 8,
+          "score": 131,
+          "batter": "Noor Ahmad",
+          "over": "18.3"
+        }
+      ]
+    },
+    {
+      "innings": 2,
+      "team": "India",
+      "total": {
+        "runs": 157,
+        "wickets": 3,
+        "overs": "13.4"
+      },
+      "target": 157,
+      "batting": [
+        {
+          "name": "Sanju Samson",
+          "runs": 10,
+          "balls": 8,
+          "fours": 2,
+          "sixes": 0,
+          "strike_rate": 125.0,
+          "dismissal": {
+            "kind": "caught",
+            "bowler": "Azmatullah Omarzai",
+            "fielders": [
+              "Darwish Rasooli"
+            ]
+          }
+        },
+        {
+          "name": "Abhishek Sharma",
+          "runs": 82,
+          "balls": 32,
+          "fours": 7,
+          "sixes": 7,
+          "strike_rate": 256.25,
+          "dismissal": {
+            "kind": "caught",
+            "bowler": "Mohammad Nabi",
+            "fielders": [
+              "Rashid Khan"
+            ]
+          }
+        },
+        {
+          "name": "Ishan Kishan",
+          "runs": 42,
+          "balls": 33,
+          "fours": 5,
+          "sixes": 1,
+          "strike_rate": 127.27,
+          "dismissal": {
+            "kind": "caught",
+            "bowler": "Mohammad Nabi",
+            "fielders": [
+              "Rashid Khan"
+            ]
+          }
+        },
+        {
+          "name": "Shreyas Iyer",
+          "runs": 8,
+          "balls": 5,
+          "fours": 1,
+          "sixes": 0,
+          "strike_rate": 160.0,
+          "dismissal": {
+            "kind": "not out"
+          }
+        },
+        {
+          "name": "Tilak Varma",
+          "runs": 3,
+          "balls": 4,
+          "fours": 0,
+          "sixes": 0,
+          "strike_rate": 75.0,
+          "dismissal": {
+            "kind": "not out"
+          }
+        }
+      ],
+      "did_not_bat": [
+        "Nitish Kumar Reddy",
+        "Shivam Dube",
+        "Axar Patel",
+        "Arshdeep Singh",
+        "Jasprit Bumrah",
+        "Varun Chakravarthy"
+      ],
+      "extras": {
+        "total": 12,
+        "byes": 0,
+        "leg_byes": 2,
+        "wides": 10,
+        "no_balls": 0,
+        "penalty": 0
+      },
+      "bowling": [
+        {
+          "name": "Fazalhaq Farooqi",
+          "overs": "2",
+          "maidens": 0,
+          "runs": 38,
+          "wickets": 0,
+          "wides": 2,
+          "no_balls": 0,
+          "economy": 19.0
+        },
+        {
+          "name": "Mujeeb Ur Rahman",
+          "overs": "2",
+          "maidens": 0,
+          "runs": 16,
+          "wickets": 0,
+          "wides": 1,
+          "no_balls": 0,
+          "economy": 8.0
+        },
+        {
+          "name": "Azmatullah Omarzai",
+          "overs": "1",
+          "maidens": 0,
+          "runs": 14,
+          "wickets": 1,
+          "wides": 1,
+          "no_balls": 0,
+          "economy": 14.0
+        },
+        {
+          "name": "Mohammad Nabi",
+          "overs": "3",
+          "maidens": 0,
+          "runs": 28,
+          "wickets": 2,
+          "wides": 0,
+          "no_balls": 0,
+          "economy": 9.33
+        },
+        {
+          "name": "Rashid Khan",
+          "overs": "3.4",
+          "maidens": 0,
+          "runs": 34,
+          "wickets": 0,
+          "wides": 0,
+          "no_balls": 0,
+          "economy": 9.27
+        },
+        {
+          "name": "Noor Ahmad",
+          "overs": "2",
+          "maidens": 0,
+          "runs": 25,
+          "wickets": 0,
+          "wides": 2,
+          "no_balls": 0,
+          "economy": 12.5
+        }
+      ],
+      "fall_of_wickets": [
+        {
+          "wicket": 1,
+          "score": 18,
+          "batter": "Sanju Samson",
+          "over": "2.1"
+        },
+        {
+          "wicket": 2,
+          "score": 139,
+          "batter": "Abhishek Sharma",
+          "over": "10.6"
+        },
+        {
+          "wicket": 3,
+          "score": 152,
+          "batter": "Ishan Kishan",
+          "over": "12.4"
+        }
+      ]
+    }
+  ]
+}

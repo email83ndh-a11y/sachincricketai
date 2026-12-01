@@ -1,0 +1,38 @@
+#!/bin/bash
+echo "============================================"
+echo "  Cricket AI Backend Server"
+echo "============================================"
+echo ""
+
+SCRIPT_PATH="${BASH_SOURCE[0]}"
+SCRIPT_DIR="${SCRIPT_PATH%/*}"
+if [ "$SCRIPT_DIR" = "$SCRIPT_PATH" ]; then
+    SCRIPT_DIR="."
+fi
+SCRIPT_DIR="$(cd -- "$SCRIPT_DIR" && pwd)"
+cd "$SCRIPT_DIR" || exit 1
+
+if { command -v lsof &> /dev/null && lsof -tiTCP:8000 -sTCP:LISTEN &> /dev/null; } || { [ -x /usr/sbin/lsof ] && /usr/sbin/lsof -tiTCP:8000 -sTCP:LISTEN &> /dev/null; }; then
+    echo "[+] Backend is already running on http://localhost:8000"
+    exit 0
+fi
+
+# Use the venv interpreter directly so a stale uvicorn shebang cannot break startup.
+if [ -x "$SCRIPT_DIR/venv/bin/python" ]; then
+    echo "[+] Virtual environment found"
+else
+    echo "[!] Virtual environment is missing. Run: bash setup.sh" >&2
+    exit 1
+fi
+
+echo ""
+echo "[+] Starting backend on http://localhost:8000"
+echo "[+] API Docs: http://localhost:8000/docs"
+echo ""
+
+export PYTHONPATH=.
+if [ "${UVICORN_RELOAD:-0}" = "1" ]; then
+    "$SCRIPT_DIR/venv/bin/python" -m uvicorn backend.api:app --host 127.0.0.1 --port 8000 --reload
+else
+    "$SCRIPT_DIR/venv/bin/python" -m uvicorn backend.api:app --host 127.0.0.1 --port 8000
+fi
