@@ -682,8 +682,10 @@ html[data-theme="light"] .intel-box-wide {
 .manual-teams-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 18px; }
 .manual-team-card { padding: 16px; }
 .manual-player-list { display: flex; flex-direction: column; gap: 8px; max-height: 420px; overflow-y: auto; padding-right: 4px; }
-.manual-player-row { display: grid; grid-template-columns: 1fr 90px 70px 28px; gap: 6px; align-items: center; }
+.manual-player-row { display: grid; grid-template-columns: minmax(0, 1fr) 70px 28px; gap: 6px; align-items: center; }
 .manual-player-row .select-field { margin-bottom: 0; }
+.manual-player-row .player-combo-wrap { grid-column: 1 / -1; min-width: 0; }
+.manual-player-row .player-combo-wrap > .select-field { width: 100%; }
 .player-combo-wrap { position: relative; }
 .player-combo-wrap .player-suggest {
   position: absolute; top: calc(100% + 4px); left: 0; right: 0; z-index: 70;
@@ -2837,7 +2839,7 @@ button:disabled,
   .generator-grid { grid-template-columns: 1fr; gap: 14px; }
 
   /* Manual player row — stack vertically */
-  .manual-player-row { grid-template-columns: 1fr 80px 60px 28px; gap: 4px; font-size: 11px; }
+  .manual-player-row { grid-template-columns: minmax(0, 1fr) 64px 26px; gap: 4px; font-size: 11px; }
 
   /* Insight & venue grids — single column */
   .insight-grid { grid-template-columns: 1fr; gap: 8px; }
@@ -2942,7 +2944,7 @@ button:disabled,
   .select-field { font-size: 12px; padding: 7px 8px; }
   .field-group label { font-size: 10px; }
   .tt-tab { font-size: 11px; padding: 6px; }
-  .manual-player-row { grid-template-columns: 1fr 70px 50px 24px; gap: 3px; }
+  .manual-player-row { grid-template-columns: minmax(0, 1fr) 60px 24px; gap: 3px; }
   .manual-player-row input, .manual-player-row select { font-size: 11px; padding: 5px 6px; }
   .manual-player-remove { width: 22px; height: 22px; font-size: 12px; }
   .sidebar { width: 220px; }
